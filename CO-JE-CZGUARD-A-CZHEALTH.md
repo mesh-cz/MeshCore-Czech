@@ -9,7 +9,7 @@
 >
 > **Tak tohle je určeno přímo vám…** 👇
 
-> ℹ️ Popis platí pro firmware **MeshCore Czech v1.18.0.03**. V dalších verzích
+> ℹ️ Popis platí pro firmware **MeshCore Czech v1.19.0.01**. V dalších verzích
 > se chování může změnit.
 
 ## ⚡ V kostce
@@ -28,9 +28,9 @@
 - 🚨 **Žádná centrální blokace.** Od verze v1.18.0.03 rozhoduje vždy jen
   samotný repeater podle místních pravidel. Nikdo nemůže na dálku zablokovat
   provoz na cizích repeaterech.
-- 👀 Stav CzGuard a přehled blokací najdeš na
-  [tools.meshcore.cz](https://tools.meshcore.cz/) v záložce **CzGuard**
-  (zkušební verze). Stav repeaterů z CzHealth je v
+- 👀 Na [tools.meshcore.cz](https://tools.meshcore.cz/) najdeš stav CzGuard
+  a přehled blokací (záložka **CzGuard**) i stav repeaterů z CzHealth
+  (záložka **CzHealth**). Stav repeaterů z CzHealth je také v
   [CoreScope](https://analyzer.meshcore.website/) a na
   [mapě](https://mapa.meshcore.cz/).
 - ⚙️ **Rozhoduje správce repeateru.** Hlášení jde vypnout a místní
@@ -111,7 +111,7 @@ Podle desky a připojených čidel:
 | --- | --- | --- |
 | 🔋 | **Napětí a jeho zdroj** | Sledování napájení. Hodnota může pocházet z desky, z INA čidla nebo z podporované BMS. |
 | 🧪 | **Typ baterie a počet článků** | Aby aplikace správně vyhodnotila napětí. Typ nastavuje správce, firmware ho sám spolehlivě nepozná. |
-| 🌡️ | **Teplota** | Z externího čidla nebo z mikrokontroléru. |
+| 🌡️ | **Teplota** | Z externího čidla nebo z mikrokontroléru (u klasického ESP32 jen z externího čidla). |
 | ⚡ | **Proud a vlhkost** | Jen s podporovaným čidlem. Chybějící údaj neznamená nulu. |
 | ⏱️ | **Doba provozu a důvod restartu** | Poznáš, že se repeater restartoval, a pokud to deska umí, i proč. |
 | 📶 | **Statistika provozu** | Jednou denně: šum, vysílací čas, počty paketů. Ukáže, jak je repeater vytížený. |
@@ -129,7 +129,9 @@ síť. Data tedy nechodí v reálném čase:
   posledních 24 hodin, takže jedno ztracené hlášení nevadí,
 - při ztrátě externího napájení pošle hlášení dřív (alarm),
 - správce si může hlášení vyžádat ručně, nejvýš **jednou za 4 hodiny**,
-- statistika provozu a konfigurační hlášení s regiony mají vlastní plán.
+- statistika provozu a konfigurační hlášení s regiony mají vlastní plán;
+  po aktualizaci firmwaru nebo výměně desky přijde konfigurační hlášení
+  do 1–2 hodin.
 
 > ⚠️ Odeslané hlášení nemusí dorazit, třeba při slabém pokrytí nebo když ho
 > nezachytí žádný přijímač připojený ke službě. **Chybějící údaj tedy
@@ -139,6 +141,9 @@ síť. Data tedy nechodí v reálném čase:
 
 **Údaje jsou veřejné.** Stav repeaterů z CzHealth najdeš:
 
+- na [tools.meshcore.cz](https://tools.meshcore.cz/czhealth) v záložce
+  **CzHealth**: baterie, teplota, napájení, restarty a provoz rádia
+  za posledních 30 dní, u každého repeateru s grafy,
 - v [CoreScope](https://analyzer.meshcore.website/) v detailu repeateru,
   panel **MeshCore-Czech**,
 - na komunitní [mapě](https://mapa.meshcore.cz/).
@@ -195,7 +200,7 @@ zařízení ani neví.
 můžou vyhodnotit stejnou situaci v různou chvíli. Správce repeateru může
 místní automatiku vypnout nebo přepnout do zkušebního režimu.
 
-**Centrální blokace ve verzi v1.18.0.03 není.** Testovací verze RC (RC.10)
+**Centrální blokace od verze v1.18.0.03 není.** Testovací verze RC (RC.10)
 obsahovaly funkci Central Ban jako krizovou pojistku, ale žádný centrální ban
 nikdy vydán nebyl. Na základě přání komunity byla funkce kompletně odebrána:
 nikdo nemůže na dálku zablokovat provoz na cizím
@@ -207,8 +212,8 @@ jeho konci a jednou denně. Z reportů vznikne přehled blokací v síti.
 ### 🔎 Kde uvidím, co je blokované?
 
 Stav CzGuard a přehled blokací v síti je na stránce
-[tools.meshcore.cz](https://tools.meshcore.cz/) v záložce **CzGuard**.
-Stránka je ve **zkušební verzi** a budeme ji postupně vylepšovat.
+[tools.meshcore.cz](https://tools.meshcore.cz/czguard) v záložce **CzGuard**:
+kdo je právě omezený, proč a jak to napravit.
 
 Správce repeateru vidí stav ochrany a statistiky v administraci
 repeateru, příkazy jsou v
@@ -262,8 +267,9 @@ Ne. Častěji jde o chybu nebo špatně nastavenou automatizaci.
 Ne. Řeší jen nepřetržitý flood. Běžný spam ani fyzické rušení neodstraní.
 
 **Jsou údaje z CzHealth veřejné?**  
-Ano, zobrazují se v [CoreScope](https://analyzer.meshcore.website/) a na
-[mapě](https://mapa.meshcore.cz/). Správce může hlášení vypnout, viz výše.
+Ano, zobrazují se na [tools.meshcore.cz](https://tools.meshcore.cz/czhealth)
+v záložce **CzHealth**, v [CoreScope](https://analyzer.meshcore.website/)
+a na [mapě](https://mapa.meshcore.cz/). Správce může hlášení vypnout, viz výše.
 
 **Proč v přehledu nic není?**  
 Hlášení ještě nebylo odesláno, nedorazilo, deska údaj nemá, nebo ho služba
@@ -278,8 +284,8 @@ a zapojení pořád potřebují kontrolu.
 - [MeshCore Czech: README a rychlý start](https://github.com/mesh-cz/MeshCore-Czech)
 - [Vydání firmwaru](https://github.com/mesh-cz/MeshCore-Czech/releases)
 - [CLI manuál pro správce](https://github.com/mesh-cz/MeshCore-Czech/blob/main/CLI-manual.md)
+- [tools.meshcore.cz](https://tools.meshcore.cz/): komunitní nástroje, záložky **CzHealth** (stav repeaterů), **CzGuard** (stav CzGuard) a **Flasher** (nahrání, kontrola a nastavení firmwaru z prohlížeče, v testování)
 - [CoreScope](https://analyzer.meshcore.website/) a [mapa](https://mapa.meshcore.cz/): stav repeaterů z CzHealth
-- [tools.meshcore.cz](https://tools.meshcore.cz/), záložka **CzGuard**: stav CzGuard (zkušební verze)
 
 Obě funkce vznikají s pomocí komunity. Zpětná vazba, hlášení chyb a výsledky
 testování jsou vítané.
@@ -300,7 +306,7 @@ testování jsou vítané.
 >
 > **Then this is meant for you…** 👇
 
-> ℹ️ This description applies to **MeshCore Czech v1.18.0.03** firmware.
+> ℹ️ This description applies to **MeshCore Czech v1.19.0.01** firmware.
 > Behaviour may change in later versions.
 
 ### ⚡ In a nutshell
@@ -320,10 +326,10 @@ testování jsou vítané.
 - 🚨 **No central blocking.** From v1.18.0.03 on, only the repeater itself
   decides, by local rules. Nobody can remotely block traffic on other
   people's repeaters.
-- 👀 CzGuard status and an overview of blocks are on
-  [tools.meshcore.cz](https://tools.meshcore.cz/) in the **CzGuard** tab
-  (trial version). Repeater status from CzHealth is in
-  [CoreScope](https://analyzer.meshcore.website/) and on the
+- 👀 On [tools.meshcore.cz](https://tools.meshcore.cz/) you find CzGuard
+  status and an overview of blocks (**CzGuard** tab) as well as repeater
+  status from CzHealth (**CzHealth** tab). Repeater status from CzHealth is
+  also in [CoreScope](https://analyzer.meshcore.website/) and on the
   [map](https://mapa.meshcore.cz/).
 - ⚙️ **The repeater's operator decides.** Reporting can be turned off and
   local automation switched to test mode.
@@ -407,7 +413,7 @@ Depending on the board and connected sensors:
 | --- | --- | --- |
 | 🔋 | **Voltage and its source** | Monitoring power. The value can come from the board, an INA sensor or a supported BMS. |
 | 🧪 | **Battery type and cell count** | So the app can interpret the voltage correctly. The operator sets the type; the firmware can't reliably detect it on its own. |
-| 🌡️ | **Temperature** | From an external sensor or from the microcontroller. |
+| 🌡️ | **Temperature** | From an external sensor or from the microcontroller (on the classic ESP32 only from an external sensor). |
 | ⚡ | **Current and humidity** | Only with a supported sensor. A missing value does not mean zero. |
 | ⏱️ | **Uptime and reset reason** | Shows that the repeater restarted and, if the board supports it, why. |
 | 📶 | **Traffic statistics** | Once a day: noise floor, airtime, packet counts. Shows how busy the repeater is. |
@@ -427,7 +433,8 @@ doesn't load the network unnecessarily. The data is not real-time:
 - the operator can request a report manually, at most **once every 4
   hours**,
 - traffic statistics and the configuration report with regions have their
-  own schedule.
+  own schedule; after a firmware update or a board change the configuration
+  report arrives within 1–2 hours.
 
 > ⚠️ A sent report may not arrive, for example with weak coverage or if no
 > receiver connected to the service picks it up. **A missing value
@@ -437,6 +444,9 @@ doesn't load the network unnecessarily. The data is not real-time:
 
 **The data is public.** You can find repeater status from CzHealth:
 
+- on [tools.meshcore.cz](https://tools.meshcore.cz/czhealth) in the
+  **CzHealth** tab: battery, temperature, power, restarts and radio traffic
+  over the last 30 days, with charts for each repeater,
 - in [CoreScope](https://analyzer.meshcore.website/) in the repeater detail,
   **MeshCore-Czech** panel,
 - on the community [map](https://mapa.meshcore.cz/).
@@ -497,7 +507,7 @@ the device owner isn't even aware of.
 may therefore evaluate the same situation at different times. The
 repeater's operator can turn local automation off or switch it to test mode.
 
-**v1.18.0.03 has no central blocking.** The RC test versions (RC.10) had a
+**There is no central blocking since v1.18.0.03.** The RC test versions (RC.10) had a
 Central Ban feature as an emergency safeguard, but no central ban was ever
 issued. Following the wishes of the community the feature has been removed
 completely: nobody can remotely block traffic on someone else's repeater, and
@@ -510,8 +520,8 @@ blocks in the network.
 #### 🔎 Where can I see what is blocked?
 
 CzGuard status and an overview of blocks in the network are on
-[tools.meshcore.cz](https://tools.meshcore.cz/) in the **CzGuard** tab. The
-page is a **trial version** and we will keep improving it.
+[tools.meshcore.cz](https://tools.meshcore.cz/czguard) in the **CzGuard** tab:
+who is limited right now, why, and how to fix it.
 
 The repeater's operator can see protection status and statistics in the
 repeater's administration; commands are in the
@@ -569,9 +579,10 @@ No. It only deals with continuous flooding. It won't remove ordinary spam
 or physical radio interference.
 
 **Is CzHealth data public?**  
-Yes, it is shown in [CoreScope](https://analyzer.meshcore.website/) and on
-the [map](https://mapa.meshcore.cz/). The operator can turn reports off;
-see above.
+Yes, it is shown on [tools.meshcore.cz](https://tools.meshcore.cz/czhealth)
+in the **CzHealth** tab, in [CoreScope](https://analyzer.meshcore.website/)
+and on the [map](https://mapa.meshcore.cz/). The operator can turn reports
+off; see above.
 
 **Why is the overview empty?**  
 The report hasn't been sent yet, didn't arrive, the board doesn't have that
@@ -587,8 +598,8 @@ antenna and wiring still need checking.
 - [MeshCore Czech: README and quick start](https://github.com/mesh-cz/MeshCore-Czech)
 - [Firmware releases](https://github.com/mesh-cz/MeshCore-Czech/releases)
 - [CLI manual for operators](https://github.com/mesh-cz/MeshCore-Czech/blob/main/CLI-manual.md)
+- [tools.meshcore.cz](https://tools.meshcore.cz/): community tools, the **CzHealth** (repeater status), **CzGuard** (CzGuard status) and **Flasher** (flashing, checking and setting up firmware from the browser, in testing) tabs
 - [CoreScope](https://analyzer.meshcore.website/) and the [map](https://mapa.meshcore.cz/): repeater status from CzHealth
-- [tools.meshcore.cz](https://tools.meshcore.cz/), **CzGuard** tab: CzGuard status (trial version)
 
 Both features are developed with the community's help. Feedback, bug
 reports and test results are welcome.

@@ -1,8 +1,8 @@
-# CLI manuál — MeshCore Czech v1.18.0.03
+# CLI manuál — MeshCore Czech v1.19.0.01
 
 [EN — English version below](#english)
 
-Manuál vydání `v1.18.0.03` pro **repeatery**. Příkazy zadávejte
+Manuál vydání `v1.19.0.01` pro **repeatery**. Příkazy zadávejte
 jako správce přes sériový terminál nebo vzdálené administrátorské rozhraní.
 `on` zapíná, `off` vypíná. Zápis `a|b` znamená vybrat jednu možnost;
 `<hodnota>` se nahrazuje konkrétním údajem a `[údaj]` je volitelný.
@@ -54,6 +54,7 @@ Pro vypnutí obou částí použijte oba příkazy.
 | `cz.health on` / `cz.health off` | Zapnout/vypnout sběr a senzorové zprávy. CONFIG má samostatnou volbu. |
 | `cz.health sensors [on\|off]` | Zjistit/nastavit sběr a odesílání senzorových údajů. |
 | `cz.health config [on\|off]` | Zjistit/nastavit samostatné odesílání konfigurace. |
+| `cz.health config send` | Poslat konfiguraci hned, i beze změny (nejdřív hodinu po jiném hlášení). Od v1.19.0.01. |
 | `cz.health samples` | Souhrn uložené historie. |
 | `cz.health samples battery [1-4]` | Napětí, 12 vzorků na stránku. |
 | `cz.health samples temperature` | Nejvyšší teplota v jednotlivých dvouhodinových úsecích. |
@@ -120,6 +121,8 @@ Diagnostika sama neodesílá nový CzHealth report a nepřidává nový vzorek.
 | `cz.health battery auto\|liion\|lifepo4\|lto\|naion\|lead\|other\|lto-vlastik\|naion-vlastik` | Nastavit typ baterie, výchozí `auto`. |
 | `cz.health battery.cells [1-16]` | Počet článků v sérii, výchozí 1; paralelní články se nepočítají. |
 | `cz.health ina.channel [1-3]` | Fyzický kanál INA3221 pro napětí, výchozí 1. |
+| `get adc.multiplier` | Násobič ADC baterie, který deska právě používá. |
+| `set adc.multiplier <hodnota>` | Kalibrace měření baterie desky: 0,5–10 (i s desetinnou čárkou), `0` = výchozí hodnota desky. Jen desky, které to podporují. |
 
 Typ a počet článků se ukládají. Jejich změna vymaže dosavadní vzorky v RAM,
 aby nebyly chybně označené novými metadaty. `auto` neprovádí detekci chemie
@@ -135,6 +138,10 @@ Zdroj `adc` / `ina` / `bms` se přenáší spolu s daty. Při nedostupné zvolen
 BMS zůstává její proud nedostupný; záložní ADC může měřit výstup měniče.
 Přímý přepínač pro vynucení ADC/INA není. Kanály 2/3 patří k INA3221;
 u jednokanálového čidla používejte kanál 1.
+
+Kalibrace podle multimetru: nový násobič = současný násobič × změřené napětí / napětí
+z `power` (`batt`). Jiný text nebo hodnotu mimo rozsah repeater od v1.19.0.01
+odmítne a nic neuloží.
 
 CzHealth podporuje napětí do **65,535 V**. Vyšší čtení se označí jako
 nepodporované/nedostupné, nikoli jako platná nulová hodnota.
@@ -193,8 +200,8 @@ více INA čidlech záleží na jejich detekci a pořadí ve firmwaru.
 
 | Příkaz | Význam |
 |---|---|
-| `cz.health temperature auto` | Externí čidlo, při nedostupnosti podporovaná teplota MCU. |
-| `cz.health temperature mcu` | Pouze teplota MCU, pokud ji deska poskytuje. |
+| `cz.health temperature auto` | Externí čidlo, při nedostupnosti podporovaná teplota MCU (klasický ESP32 ji nemá). |
+| `cz.health temperature mcu` | Pouze teplota MCU, pokud ji deska poskytuje; na klasickém ESP32 se odmítne. |
 | `cz.health temperature sensor` | Pouze externí čidlo, jinak nedostupné. |
 | `cz.health temperature off` | Teplotu v CzHealth vypnout. |
 | `cz.health current on` / `cz.health current off` | Proud v CzHealth zapnout/vypnout. |
@@ -210,6 +217,12 @@ změna je přijata; bez shody je údaj nedostupný a opakované chyby vedou
 k omezenému pokusu o obnovu čidla. V auto režimu lze použít MCU.
 MCU a venkovní čidlo se neporovnávají jako stejné místo měření.
 
+Od v1.19.0.01 se čtení mimo **−43 až +83 °C** bere jako chybné (např. 85 °C
+z čidla hned po zapnutí) a neposílá se; v režimu auto se použije další čidlo
+nebo MCU. ESP32-S3 měří teplotu čipu správně i pod nulou. Klasický ESP32 má
+nekalibrované čidlo, CzHealth u něj používá jen venkovní čidlo. Teplota čipu
+je obvykle vyšší než teplota vzduchu.
+
 ## 5. CONFIG a regiony
 
 `cz.health config on|off` řídí samostatnou zprávu. Obsahuje domácí, výchozí
@@ -220,10 +233,14 @@ Verzi firmwaru server pozná přímo z hlášení, v CONFIG se už neposílá.
 - Změnová zpráva nejvýše jednou za **24 hodin**, nezměněný stav po **7 dnech**.
 - První zpráva přibližně za **1–2 hodiny**; platí odstup více než hodinu od
   senzorové zprávy a ochrana přes restart.
+- Od v1.19.0.01: po aktualizaci firmwaru nebo výměně desky odejde CONFIG
+  za 1–2 hodiny bez ohledu na limity výše. První CONFIG po startu, změněný
+  a vyžádaný (`cz.health config send`, `cz.health config on`) se za 1–2 hodiny
+  jednou zopakuje. S `cz.health config off` se neposílá nic.
 - Pokud se seznam nevejde, zachová se domácí/výchozí region a další podle
   pořadí; report je označený jako neúplný.
 - CONFIG se ovládá nezávisle na senzorech. `cz.health send` konfiguraci
-  neposílá; vlastní ruční CONFIG příkaz není.
+  neposílá; ručně ji pošle `cz.health config send`.
 
 Užitečné standardní příkazy:
 
@@ -266,7 +283,7 @@ Dryrun se týká místní automatiky; neznamená vypnutí všech ochranných mec
 `save failed` znamená problém s trvalým uložením; nepovažujte takovou změnu
 za spolehlivě uloženou přes restart.
 
-Ve v1.18.0.03 rozhoduje jen místní automatika. Centrální blokace a výjimky
+Od v1.18.0.03 rozhoduje jen místní automatika. Centrální blokace a výjimky
 ani příkazy pro ně (`cz.guard central`, `inject`, `key`, `send`) už nejsou;
 soubory z dřívějších verzí repeater při startu smaže.
 
@@ -291,7 +308,8 @@ jednou za 6 hodin.
 | `cz.guard login flood` | Zobrazit limit přeposílání flood přihlášení. |
 | `cz.guard login flood <počet> <min> <ban min>` | Nastavit ho: počet 5–250, okno 5–240 min, ban 10–2880 min. Výchozí 30 za 60 min, ban 720 min (12 h). |
 
-- Platí pro přihlášení administrátora i hosta. Klíče, které už jsou v ACL jako
+- Platí pro přihlášení administrátora, hosta i heslem jen pro čtení
+  (`ro.password`). Klíče, které už jsou v ACL jako
   administrátor, se nikdy neblokují; nového administrátora lze vždy přidat
   přes sériovou konzoli.
 - Během blokace repeater heslo vůbec nekontroluje, odmítne i správné a neodpoví,
@@ -316,6 +334,13 @@ jednou za 6 hodin.
 | `get tx` / `set tx <dBm>` | Výkon rádiového čipu; rozsah závisí na desce. |
 | `get reboot.interval` / `set reboot.interval 0` | Interval plánovaného restartu / jeho vypnutí. |
 | `gps` / `gps on` / `gps off` | Používání GPS v sestavení s podporou. |
+| `gps period [hodnota]` | Perioda zapínání GPS: `0` = stále, jinak např. `30m`, `6h`, `1d`. Od v1.19.0.01. |
+| `gps firstfix [hodnota]` | Limit hledání první polohy po startu, výchozí `1h`, `0` = bez limitu, nejvýš `1d`. Od v1.19.0.01. |
+| `gps once` / `gps once -s` | Získat polohu hned (`-s` i seřídí hodiny); vypnutou GPS po fixu zase vypne. Od v1.19.0.01. |
+| `gps fix` | Poslední poloha GPS a její stáří. Od v1.19.0.01. |
+| `gps fix_stats` | Doba do první polohy (poslední/nejdelší) a počet startů s polohou a bez ní. Od v1.19.0.01. |
+| `get advert.loc` / `set advert.loc none\|share\|prefs` | Poloha v advertu: žádná / z GPS / z nastavení `lat` a `lon`. |
+| `get ro.password` / `set ro.password [heslo]` | Heslo jen pro čtení (telemetrie, bez změn); bez hesla se zruší. Musí se lišit od hesla správce i hosta. Od v1.19.0.01. |
 | `cz.telemetry.guest.hide [on\|off]` | Skrytí baterie/teploty v běžné telemetrii hostů, výchozí OFF. |
 
 Výchozí výkon rádiového čipu závisí na desce; uložený vlastní výkon
@@ -359,9 +384,10 @@ Skrytí údajů hostům zachovává přístup správce a neukrývá samostatné 
   změně rádia zůstane v nepřetržitém příjmu s `err=-10001` a uloženou volbu si
   drží. Po třech nezdarech zůstane v nepřetržitém příjmu, dokud nastavení
   nezměníte. `set radio` platí až po restartu.
-- **PowerSaving a GPS:** se zapnutým PowerSavingem běží GPS nejvýš 10 minut
-  a pak spí až den. `gps` ukáže, kdy usne nebo se probudí a kdy naposledy
-  synchronizoval čas.
+- **PowerSaving a GPS:** se zapnutým PowerSavingem a bez nastaveného
+  `gps period` se GPS jednou denně zapne, získá polohu, seřídí hodiny a zase
+  spí. `gps` ukáže režim `powersaving (86400s)` a čas posledního seřízení
+  hodin. Nastavený `gps period` má přednost.
 - Nový automatický úsporný režim při nízké baterii není součástí této verze.
 
 ### CzWatchdog — hlídání rádiového ticha
@@ -394,11 +420,16 @@ pokud to používané rozhraní podporuje. `gps sync` využije dostupné GPS.
 `cz.health check time` ukáže původ a důvěryhodnost. Bez důvěryhodného času
 se report opírá o čas příjmu a stáří vzorků; ruční limit používá uptime.
 
+| Příkaz | Význam |
+|---|---|
+| `get bootloader.ver` | Verze bootloaderu (nRF52), např. `0.9.2-OTAFIX2.3-BP1.4`. |
+| `get bootloader.board` | Board-ID bootloaderu (nRF52), např. `nRF52840-SeeedXiaoSense-v1`; rozliší XIAO a XIAO Sense. Od v1.19.0.01. |
+
 ### Ochrana proti přehrání příkazů
 
 Repeater přijme vzdálený příkaz administrátora jen s novějším časem, než měl
-poslední příkaz od stejného klienta. Ve v1.18.0.03 si tento čas pamatuje
-i přes restart, takže zachycený starý příkaz (třeba `reboot`) nejde poslat
+poslední příkaz od stejného klienta. Od v1.18.0.03 si tento čas pamatuje
+i přes restart (od v1.19.0.01 i pro dotazy na repeater), takže zachycený starý příkaz (třeba `reboot`) nejde poslat
 znovu. Pokud vás repeater po posunutí času v telefonu nebo companionu dozadu
 nepustí, srovnejte čas, nebo se přihlaste heslem z jiného (případně
 resetovaného) companionu.
@@ -427,7 +458,7 @@ Hesla neposílejte. [Přehled změn](CHANGELOG.md).
 
 ## English
 
-CLI manual for the **`v1.18.0.03` repeater** release. Use an
+CLI manual for the **`v1.19.0.01` repeater** release. Use an
 administrator serial terminal or authenticated remote admin interface.
 `on` enables, `off` disables; `a|b` means choose one, `<value>` is a placeholder,
 and `[value]` is optional.
@@ -477,6 +508,7 @@ Use both commands to disable both parts.
 | `cz.health on` / `cz.health off` | Enable/disable sampling and sensor reports; CONFIG is independent. |
 | `cz.health sensors [on\|off]` | Read/set sensor collection and reporting. |
 | `cz.health config [on\|off]` | Read/set configuration reporting. |
+| `cz.health config send` | Send the configuration now, even unchanged (at least an hour after another report). From v1.19.0.01. |
 | `cz.health samples` | History summary. |
 | `cz.health samples battery [1-4]` | Voltage history, 12 samples per page. |
 | `cz.health samples temperature` | Maximum temperature per two-hour slot. |
@@ -541,6 +573,8 @@ the repeater sent the report into the mesh, not that the server received it.
 | `cz.health battery auto\|liion\|lifepo4\|lto\|naion\|lead\|other\|lto-vlastik\|naion-vlastik` | Set chemistry; default `auto`. |
 | `cz.health battery.cells [1-16]` | Series cells, default 1; parallel cells do not count. |
 | `cz.health ina.channel [1-3]` | INA3221 physical voltage channel, default 1. |
+| `get adc.multiplier` | Battery ADC multiplier the board uses now. |
+| `set adc.multiplier <value>` | Calibrate the board battery measurement: 0.5–10 (a decimal comma is accepted), `0` = the board default. Only boards that support it. |
 
 Chemistry/cells persist. Changing them clears RAM history to avoid relabeling
 older samples. `auto` leaves estimation to the receiver; firmware does not
@@ -615,8 +649,8 @@ multiple INA sensors, detection and firmware ordering affect selection.
 
 | Command | Meaning |
 |---|---|
-| `cz.health temperature auto` | External sensor, with supported MCU fallback. |
-| `cz.health temperature mcu` | MCU only, if supported. |
+| `cz.health temperature auto` | External sensor, with supported MCU fallback (not on the classic ESP32). |
+| `cz.health temperature mcu` | MCU only, if supported; refused on the classic ESP32. |
 | `cz.health temperature sensor` | External sensor only, otherwise unavailable. |
 | `cz.health temperature off` | Omit temperature from CzHealth. |
 | `cz.health current on` / `cz.health current off` | Enable/disable health current data. |
@@ -633,6 +667,12 @@ are accepted; otherwise the reading is unavailable. Repeated failures trigger
 bounded recovery attempts. Auto mode can fall back to MCU. MCU and external
 sensors are not treated as measurements of the same physical location.
 
+From v1.19.0.01 a reading outside **−43 to +83 °C** counts as broken (e.g.
+85 °C from a sensor just after power-on) and is not sent; in auto the next
+sensor or the MCU is used. The ESP32-S3 reads its chip temperature correctly,
+also below zero. The classic ESP32 sensor is uncalibrated: CzHealth uses only
+an external sensor there. A chip temperature is usually above the air temperature.
+
 ### 5. CONFIG and regions
 
 `cz.health config on|off` controls the independent report. Home/default/flood
@@ -644,10 +684,15 @@ CONFIG no longer carries it.
 - Changed configuration at most once per **24 hours**; unchanged confirmation after **7 days**.
 - Initial report after about **1–2 hours**, with more than one hour separation
   from sensor reports and reboot protection.
+- From v1.19.0.01: after a firmware update or a board change CONFIG goes out
+  after 1–2 hours regardless of the limits above. The first CONFIG after a
+  boot, a changed one and a requested one (`cz.health config send`,
+  `cz.health config on`) are repeated once 1–2 hours later. With
+  `cz.health config off` nothing is sent.
 - If space is insufficient, home/default names and ordered additional regions
   are retained and the report is marked incomplete.
 - CONFIG is controlled independently of sensors. Manual `cz.health send`
-  does not send CONFIG; no separate manual CONFIG command.
+  does not send CONFIG; `cz.health config send` does.
 
 | Standard command | Meaning |
 |---|---|
@@ -687,7 +732,7 @@ not run as a command; later commands are handled normally.
 Dryrun concerns local automation and does not disable every protection
 mechanism. Treat `save failed` as a persistence failure, not a saved change.
 
-In v1.18.0.03 only the local automation decides. Central blocks and
+Since v1.18.0.03 only the local automation decides. Central blocks and
 exceptions and their commands (`cz.guard central`, `inject`, `key`, `send`)
 are gone; files from earlier versions are deleted at boot.
 
@@ -712,7 +757,7 @@ minutes, at most every 6 hours.
 | `cz.guard login flood` | Show the forwarding limit for flood logins. |
 | `cz.guard login flood <count> <min> <ban min>` | Set it: count 5–250, window 5–240 min, ban 10–2880 min. Default 30 per 60 min, ban 720 min (12 h). |
 
-- Applies to admin and guest logins. Keys already in the ACL as admin are
+- Applies to admin, guest and read-only (`ro.password`) logins. Keys already in the ACL as admin are
   never locked; a new admin can always be added over the serial console.
 - During a lock the repeater does not check the password at all, refuses even
   a correct one and does not reply, just as with a wrong password.
@@ -737,6 +782,13 @@ minutes, at most every 6 hours.
 | `get tx` / `set tx <dBm>` | Radio-chip power, board-dependent range. |
 | `get reboot.interval` / `set reboot.interval 0` | Read scheduled reboot interval / disable. |
 | `gps` / `gps on` / `gps off` | GPS use when compiled in. |
+| `gps period [value]` | GPS acquisition period: `0` = continuous, otherwise e.g. `30m`, `6h`, `1d`. From v1.19.0.01. |
+| `gps firstfix [value]` | First fix limit after boot, default `1h`, `0` = no limit, at most `1d`. From v1.19.0.01. |
+| `gps once` / `gps once -s` | Get a fix now (`-s` also sets the clock); a GPS that was off goes off again after the fix. From v1.19.0.01. |
+| `gps fix` | Last GPS fix and its age. From v1.19.0.01. |
+| `gps fix_stats` | Time to first fix (last/longest) and the count of starts with and without a fix. From v1.19.0.01. |
+| `get advert.loc` / `set advert.loc none\|share\|prefs` | Location in adverts: none / from GPS / from the `lat` and `lon` settings. |
+| `get ro.password` / `set ro.password [password]` | Read-only password (telemetry, no changes); without a password it is cleared. Must differ from the admin and guest passwords. From v1.19.0.01. |
 | `cz.telemetry.guest.hide [on\|off]` | Hide battery/temperature from ordinary guest telemetry; default OFF. |
 
 Default chip power depends on the board; saved explicit values win.
@@ -780,9 +832,10 @@ preserves administrator access and does not conceal separate CzHealth reports.
   a radio change the repeater stays in continuous receive with `err=-10001`
   and keeps the saved choice. After three failures it stays in continuous
   receive until the setting changes. `set radio` takes effect after a reboot.
-- **PowerSaving and GPS:** with PowerSaving on, GPS runs at most 10 minutes
-  and then sleeps up to a day. `gps` shows when it will sleep or wake and when
-  it last synchronised the clock.
+- **PowerSaving and GPS:** with PowerSaving on and no `gps period` set, the
+  GPS wakes once a day, gets a fix, sets the clock and sleeps again. `gps`
+  shows the mode `powersaving (86400s)` and when the clock was last set. A
+  `gps period` that is set wins.
 - The new automatic low-battery power-reduction mode is not part of this release.
 
 #### CzWatchdog — radio silence watchdog
@@ -815,11 +868,16 @@ where supported. `gps sync` uses available GPS. `cz.health check time` shows
 provenance/trust. Without trusted time, reports rely on receive time/sample
 age; manual reservations always use uptime.
 
+| Command | Meaning |
+|---|---|
+| `get bootloader.ver` | Bootloader version (nRF52), e.g. `0.9.2-OTAFIX2.3-BP1.4`. |
+| `get bootloader.board` | Bootloader Board-ID (nRF52), e.g. `nRF52840-SeeedXiaoSense-v1`; tells XIAO from XIAO Sense. From v1.19.0.01. |
+
 #### Replay protection of commands
 
 The repeater accepts a remote admin command only with a newer timestamp than
-the last command from the same client. In v1.18.0.03 it keeps that timestamp
-across restarts, so a recorded old command (such as `reboot`) cannot be sent
+the last command from the same client. Since v1.18.0.03 it keeps that timestamp
+across restarts (from v1.19.0.01 also for requests to the repeater), so a recorded old command (such as `reboot`) cannot be sent
 again. If the repeater refuses you after the phone or companion clock was set
 back, fix the clock or log in with the password from another (or reset)
 companion.

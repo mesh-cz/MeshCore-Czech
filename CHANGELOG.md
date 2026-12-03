@@ -7,6 +7,70 @@ Přehled komunitních úprav vůči původnímu
 Soubory vydání: [Releases](https://github.com/mesh-cz/MeshCore-Czech/releases).
 Použití: [README](README.md) a [CLI manuál](CLI-manual.md).
 
+## `v1.19.0.01` — stabilní vydání
+
+Stabilní komunitní vydání pro repeatery. Navazuje na v1.18.0.03 a přináší
+oficiální MeshCore **v1.19.0**.
+
+### Z oficiálního MeshCore v1.19.0
+
+- RadioLib 7.8.1.
+- Bezpečnostní opravy: kontrola textu (UTF-8), ochrana proti přehrání i pro
+  dotazy na repeater, opravy odpovědí CLI.
+- **Heslo jen pro čtení** `ro.password`: přihlášení s ním vidí telemetrii,
+  ale nic nezmění. Ochrana proti hádání hesel (`cz.guard login`) platí i pro něj.
+- **GPS:** příkazy `gps period`, `gps firstfix`, `gps once`, `gps fix`
+  a `gps fix_stats`; volba polohy v advertu `advert.loc`.
+- Nové desky: Heltec MeshPocket V2, Heltec RC52 (s displejem i bez),
+  Wio Tracker L1 E-Ink a Raspberry Pi Pico 2 W.
+
+### CzHealth
+
+- **STATS:** počítadla vytížených repeaterů se už nezastaví na 65 535.
+- **CONFIG:** po aktualizaci firmwaru nebo výměně desky odejde do 1–2 hodin,
+  ne až po týdnu. První CONFIG po startu, změněný a vyžádaný se jednou
+  zopakuje. Nový příkaz `cz.health config send` ho pošle hned;
+  `cz.health config off` dál nepošle nic.
+- **Teplota:**
+  - ESP32-S3 měří teplotu čipu správně i pod nulou; dřív záporná hodnota
+    přetekla na 83,5 °C.
+  - Klasický ESP32 má nekalibrované čidlo, CzHealth u něj používá jen
+    venkovní čidlo (`cz.health temperature mcu` odmítne).
+  - Chybné čtení čidla mimo −43 až +83 °C se neposílá. V režimu `auto` se
+    místo něj použije další čidlo nebo teplota čipu.
+
+### Desky a měření
+
+- **YomaMesh:** výchozí násobič ADC baterie je 1.745 (dvojice rezistorů
+  1 MΩ, hodnota od autora desky); dřív 1.518 ukazoval baterii příliš nízko.
+  Hodnota uložená přes `set adc.multiplier` platí dál, `set adc.multiplier 0`
+  vrátí novou výchozí.
+- **`set adc.multiplier`:** přijme jen 0 (výchozí hodnota desky) nebo
+  0,5–10 a bere i desetinnou čárku. Dřív se `1,745` uložilo jako 1.000
+  a text jako 0, obojí s odpovědí OK.
+- **`get bootloader.board`** (nRF52): Board-ID bootloaderu, např.
+  `nRF52840-SeeedXiaoSense-v1`. Rozliší XIAO a XIAO Sense, které mají
+  stejný firmware, ale jiný soubor bootloaderu OTAFIX.
+- **PowerSaving a GPS:** se zapnutým `powersaving` a bez `gps period` se GPS
+  jednou denně zapne, získá polohu, seřídí hodiny a zase spí. `gps` ukáže
+  `powersaving (86400s)` a čas posledního seřízení hodin.
+- AlbaMesh, YomaMesh, MKE S3, Wio Tracker L2 a Xiao S3 WIO používají nový
+  ovladač GPS a vzhled displeje z MeshCore.
+- Vlastíkova BMS (INA260 na adrese 0x41) se nesplete s nově podporovaným
+  INA219 na stejné adrese.
+
+### Správa repeateru
+
+- Repeater, na kterém se nic nenastavilo, po aktualizaci vypne místní advert
+  každé 2 minuty (výchozí z MeshCore pro novou instalaci). Advert 16 s po
+  startu zůstává.
+- Ochrana proti přehrání přes restart platí i pro nový čítač dotazů z MeshCore.
+
+### Stav ověření
+
+- Správce ověřil vydání na svých repeaterech: Heltec V4, XIAO nRF52,
+  SenseCAP Solar P1 a AlbaMesh.
+
 ## `v1.18.0.03` — stabilní vydání
 
 Stabilní komunitní vydání pro repeatery. Navazuje na RC.10; testovací
@@ -154,6 +218,73 @@ Community changes relative to upstream
 [MeshCore](https://github.com/meshcore-dev/MeshCore).
 Downloads: [Releases](https://github.com/mesh-cz/MeshCore-Czech/releases).
 Usage: [README](README.md#english), [CLI manual](CLI-manual.md#english).
+
+### `v1.19.0.01` — stable release
+
+Stable community repeater release. It follows v1.18.0.03 and brings upstream
+MeshCore **v1.19.0**.
+
+#### From upstream MeshCore v1.19.0
+
+- RadioLib 7.8.1.
+- Security fixes: text validation (UTF-8), replay protection also for
+  requests to the repeater, CLI reply fixes.
+- **Read-only password** `ro.password`: a login with it sees the telemetry
+  but cannot change anything. The protection against password guessing
+  (`cz.guard login`) covers it too.
+- **GPS:** commands `gps period`, `gps firstfix`, `gps once`, `gps fix` and
+  `gps fix_stats`; the advert location policy `advert.loc`.
+- New boards: Heltec MeshPocket V2, Heltec RC52 (with and without a display),
+  Wio Tracker L1 E-Ink and Raspberry Pi Pico 2 W.
+
+#### CzHealth
+
+- **STATS:** the counters of busy repeaters no longer stop at 65,535.
+- **CONFIG:** after a firmware update or a board change it goes out within
+  1–2 hours, not after up to a week. The first CONFIG after a boot, a changed
+  one and a requested one are repeated once. The new command
+  `cz.health config send` sends it now; `cz.health config off` still sends
+  nothing.
+- **Temperature:**
+  - The ESP32-S3 reads its chip temperature correctly, also below zero; a
+    negative value used to wrap around to 83.5 °C.
+  - The classic ESP32 sensor is uncalibrated: CzHealth uses only an external
+    sensor there (`cz.health temperature mcu` is refused).
+  - A broken sensor reading outside −43 to +83 °C is not sent. In `auto` the
+    next sensor or the chip temperature is used instead.
+
+#### Boards and measurements
+
+- **YomaMesh:** the default battery ADC multiplier is 1.745 (two 1 MΩ
+  resistors, the value from the board's author); the old 1.518 read the
+  battery too low. A value saved with `set adc.multiplier` still applies,
+  `set adc.multiplier 0` returns to the new default.
+- **`set adc.multiplier`:** takes only 0 (the board default) or 0.5–10 and
+  also a decimal comma. Before, `1,745` was saved as 1.000 and text as 0,
+  both answered with OK.
+- **`get bootloader.board`** (nRF52): the bootloader's Board-ID, e.g.
+  `nRF52840-SeeedXiaoSense-v1`. It tells XIAO from XIAO Sense, which share
+  the firmware but need different OTAFIX bootloader files.
+- **PowerSaving and GPS:** with `powersaving` on and no `gps period`, the GPS
+  wakes once a day, gets a fix, sets the clock and sleeps again. `gps` shows
+  `powersaving (86400s)` and when the clock was last set.
+- AlbaMesh, YomaMesh, MKE S3, Wio Tracker L2 and Xiao S3 WIO use the new
+  upstream GPS driver and display layout.
+- The Vlastik BMS (INA260 at 0x41) is not taken for the newly supported
+  INA219 at the same address.
+
+#### Repeater administration
+
+- A repeater that was never configured turns off the local advert every
+  2 minutes (the upstream new-install default) after the update. The advert
+  16 s after boot stays.
+- Replay protection across restarts also covers the new upstream request
+  counter.
+
+#### Validation status
+
+- The maintainer verified the release on their own repeaters: Heltec V4,
+  XIAO nRF52, SenseCAP Solar P1 and AlbaMesh.
 
 ### `v1.18.0.03` — stable release
 

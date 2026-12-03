@@ -6,6 +6,7 @@
 **[🚀 Rychlý start](#rychly-start)** ·
 **[📖 CLI manuál](CLI-manual.md)** ·
 **[📊 CoreScope](#corescope-cz)** ·
+**[🧰 Nástroje](https://tools.meshcore.cz/)** ·
 **[📝 Changelog](CHANGELOG.md)**
 
 Komunitní firmware pro repeatery sítě mesh-cz. Jde o fork původního projektu
@@ -32,14 +33,16 @@ a dalších přispěvatelů.
 > - Před aktualizací si **exportujte a bezpečně uložte zálohu nastavení a identity repeateru**, pokud to používaná aplikace umožňuje. Stáhněte si také dosavadní funkční firmware pro svou desku pro případ obnovy.
 > - Pro minimalizaci problémů při Bluetooth OTA na nRF52 **použijte doporučené nastavení nRF Device Firmware Update uvedené níže**: [nastavení DFU](#bluetooth-dfu-na-androidu-nrf52). Samotné dokončení přenosu nenahrazuje kontrolu funkčnosti přes LoRa a příkazem `ver`.
 
-**Aktuální vydání:** [v1.18.0.03](https://github.com/mesh-cz/MeshCore-Czech/releases/tag/v1.18.0.03).
+**Aktuální vydání:** [v1.19.0.01](https://github.com/mesh-cz/MeshCore-Czech/releases/tag/v1.19.0.01).
 
 <a id="rychly-start"></a>
 
 ## 🚀 Rychle po nahrání firmwaru
 
-1. Z [vydání v1.18.0.03](https://github.com/mesh-cz/MeshCore-Czech/releases/tag/v1.18.0.03)
-   vyberte a nahrajte soubor pro svou desku. Pro nRF52 si před OTA přečtěte
+1. Z [vydání v1.19.0.01](https://github.com/mesh-cz/MeshCore-Czech/releases/tag/v1.19.0.01)
+   vyberte a nahrajte soubor pro svou desku, nebo firmware nahrajte přímo
+   z prohlížeče komunitním [Flasherem](https://tools.meshcore.cz/flasher).
+   Pro nRF52 si před OTA přečtěte
    [nastavení Bluetooth DFU](#bluetooth-dfu-na-androidu-nrf52).
 2. Přihlaste se jako **administrátor** a příkazem `ver` ověřte verzi.
 3. Nastavte skutečný typ baterie a počet článků v sérii. Příklad pro 1S Li-ion:
@@ -58,7 +61,8 @@ a dalších přispěvatelů.
 4. **Počkejte přibližně minutu na první vzorek**, potom můžete odeslání zkusit
    příkazem `cz.health send`. Při zamítnutí zkontrolujte `cz.health check`.
    Ruční odeslání má čtyřhodinový limit; restart během blokace spustí čekání
-   znovu. Data se v CoreScope zobrazí po přijetí hlášení.
+   znovu. Data se na [tools.meshcore.cz](https://tools.meshcore.cz/czhealth)
+   a v CoreScope zobrazí po přijetí hlášení.
 
 ## 💚 CzHealth a provozní údaje
 
@@ -68,8 +72,11 @@ hodnoty, typ baterie a počet článků, dobu běhu, důvod restartu a jednou de
 krátkou statistiku provozu (šum, vysílací čas, počty paketů). Samostatně
 lze sdílet nastavené regiony, verzi firmwaru a typ desky.
 
-Stav repeaterů z hlášení CzHealth je veřejně v [CoreScope](https://analyzer.meshcore.website/) a na
-komunitní [mapě](https://mapa.meshcore.cz/).
+Stav repeaterů z hlášení CzHealth je veřejně na
+[tools.meshcore.cz](https://tools.meshcore.cz/czhealth) v záložce **CzHealth**
+(baterie, teplota, napájení, restarty a provoz rádia za posledních 30 dní,
+u každého repeateru s grafy), v [CoreScope](https://analyzer.meshcore.website/)
+a na komunitní [mapě](https://mapa.meshcore.cz/).
 Sdílení je ve výchozím stavu zapnuté a provozovatel jej může ovládat:
 `cz.health off` vypne sběr a senzorová hlášení, `cz.health config off`
 vypne sdílení konfigurace. Pro vypnutí obou částí použijte oba příkazy.
@@ -77,11 +84,11 @@ vypne sdílení konfigurace. Pro vypnutí obou částí použijte oba příkazy.
 ## 🛡️ CzGuard – ochrana před nadměrným provozem
 
 **CzGuard** pomáhá chránit repeater před nadměrným provozem. Rozhoduje vždy
-jen samotný repeater podle místních pravidel; centrální blokace ve verzi
+jen samotný repeater podle místních pravidel; centrální blokace od verze
 v1.18.0.03 není. Jeho stav a činnost lze zkontrolovat příkazy `cz.guard`,
 `cz.guard stats` a `cz.guard list`. Stav CzGuard v síti je na
-[tools.meshcore.cz](https://tools.meshcore.cz/) v záložce **CzGuard**; stránka
-je ve zkušební verzi a bude se postupně vylepšovat. Podrobnosti o nastavení
+[tools.meshcore.cz](https://tools.meshcore.cz/czguard) v záložce **CzGuard**:
+kdo je právě omezený, proč a jak to napravit. Podrobnosti o nastavení
 jsou v [CLI manuálu](CLI-manual.md) a v popisu
 [Co je CzHealth a CzGuard](CO-JE-CZGUARD-A-CZHEALTH.md).
 
@@ -95,6 +102,23 @@ jsou v [CLI manuálu](CLI-manual.md) a v popisu
 - **Konfigurace repeateru:** domácí, výchozí a flood regiony v rozšiřitelné zprávě;
   podle volného místa doplňuje také název desky.
 - **CzWatchdog:** volitelné sledování rádiového ticha; výchozí stav je vypnuto.
+
+### Novinky v1.19.0.01
+
+- **Oficiální MeshCore v1.19.0:** RadioLib 7.8.1, bezpečnostní opravy, heslo
+  jen pro čtení (`ro.password`), nové příkazy GPS a nové desky (Heltec
+  MeshPocket V2, Heltec RC52, Wio Tracker L1 E-Ink, Raspberry Pi Pico 2 W).
+- **CzHealth:** statistika provozu se u vytížených repeaterů už nezastaví
+  na 65 535; nastavení (CONFIG) se po aktualizaci firmwaru nebo výměně desky
+  pošle do 1–2 hodin a `cz.health config send` ho pošle hned.
+- **Teplota:** ESP32-S3 měří teplotu čipu správně i pod nulou; klasický ESP32
+  používá jen venkovní čidlo. Chybné čtení čidla se neposílá.
+- **Baterie:** YomaMesh má výchozí násobič ADC 1.745; `set adc.multiplier`
+  přijme jen 0 nebo 0,5–10, i s desetinnou čárkou.
+- `get bootloader.board` (nRF52) rozliší desky podle bootloaderu, např. XIAO
+  a XIAO Sense.
+- Se zapnutým `powersaving` se GPS jednou denně zapne, získá polohu, seřídí
+  hodiny a zase spí.
 
 ### Novinky v1.18.0.03
 
@@ -128,7 +152,12 @@ Použijte soubor pro konkrétní desku z
 | ESP32 — čistá instalace | `…-freshInstall-merged.bin`; smaže celou flash včetně nastavení |
 | RP2040 | `.uf2` |
 
-Pro příslušné podporované postupy lze použít
+Firmware MeshCore Czech nahrajete i přímo z prohlížeče komunitním
+[Flasherem](https://tools.meshcore.cz/flasher) (v testování): v Chrome nebo
+Edge, i z telefonu s Androidem přes USB kabel. Flasher repeater také
+zkontroluje a nastaví; postup je v
+[nápovědě k Flasheru](https://tools.meshcore.cz/flasher/napoveda).
+Pro příslušné podporované postupy lze použít i oficiální
 [MeshCore Flasher](https://flasher.meshcore.io/). Rozhodující je vždy seznam
 skutečně přiložených souborů vydání.
 
@@ -170,8 +199,8 @@ všech nahraných zařízení.
 
 ## 🧪 Ověření a hlášení potíží
 
-Správce potvrdil funkční testy v1.18.0.03 na XIAO nRF52, SenseCAP Solar P1,
-ProMicro a Heltec V4.
+Správce potvrdil funkční testy v1.19.0.01 na Heltec V4, XIAO nRF52,
+SenseCAP Solar P1 a AlbaMesh.
 Výsledek konkrétní desky nezaručuje všechny kombinace čidel a zapojení.
 
 Našli jste problém? Založte [Issue na GitHubu](https://github.com/mesh-cz/MeshCore-Czech/issues).
@@ -199,6 +228,7 @@ Původní MIT text a autorství jsou v [license.txt](license.txt).
 **[🚀 Quick start](#quick-start-en)** ·
 **[📖 CLI manual](CLI-manual.md#english)** ·
 **[📊 CoreScope](#corescope-en)** ·
+**[🧰 Tools](https://tools.meshcore.cz/)** ·
 **[📝 Changelog](CHANGELOG.md#english)**
 
 Community firmware for mesh-cz repeaters. MeshCore Czech is a fork of
@@ -224,14 +254,16 @@ authors and other contributors.
 > - Before updating, **export and securely save a backup of the repeater configuration and identity**, if your application supports it. Also download the previously working firmware for your exact board for recovery.
 > - To minimize nRF52 Bluetooth OTA problems, **use the recommended nRF Device Firmware Update settings below**: [DFU settings](#android-bluetooth-dfu-nrf52). A completed transfer does not replace checking LoRa operation and `ver`.
 
-**Current release:** [v1.18.0.03](https://github.com/mesh-cz/MeshCore-Czech/releases/tag/v1.18.0.03).
+**Current release:** [v1.19.0.01](https://github.com/mesh-cz/MeshCore-Czech/releases/tag/v1.19.0.01).
 
 <a id="quick-start-en"></a>
 
 ### 🚀 Quick start after flashing
 
 1. Download and flash the file for your board from the
-   [v1.18.0.03 release](https://github.com/mesh-cz/MeshCore-Czech/releases/tag/v1.18.0.03).
+   [v1.19.0.01 release](https://github.com/mesh-cz/MeshCore-Czech/releases/tag/v1.19.0.01),
+   or flash the firmware right from your browser with the community
+   [Flasher](https://tools.meshcore.cz/flasher).
    Before nRF52 OTA, read the [Bluetooth DFU settings](#android-bluetooth-dfu-nrf52).
 2. Log in as an **administrator** and check the version with `ver`.
 3. Set the actual battery chemistry and number of series cells. Example for 1S Li-ion:
@@ -250,7 +282,8 @@ authors and other contributors.
 4. **Wait about one minute for the first sample**, then you can try
    `cz.health send`. If rejected, check `cz.health check`. Manual sends are
    limited to once per four hours; rebooting during the wait starts it again.
-   Data appears in CoreScope after a report is received.
+   Data appears on [tools.meshcore.cz](https://tools.meshcore.cz/czhealth)
+   and in CoreScope after a report is received.
 
 ### 💚 CzHealth and operational data
 
@@ -260,7 +293,10 @@ battery chemistry and cell count, uptime, restart reason and, once a day, short
 traffic statistics (noise floor, airtime, packet counts). Configured
 regions, firmware version and board type can be shared separately.
 
-The repeater status from CzHealth reports is public in [CoreScope](https://analyzer.meshcore.website/)
+The repeater status from CzHealth reports is public on
+[tools.meshcore.cz](https://tools.meshcore.cz/czhealth) in the **CzHealth** tab
+(battery, temperature, power, restarts and radio traffic over the last 30 days,
+with charts for each repeater), in [CoreScope](https://analyzer.meshcore.website/)
 and on the community [map](https://mapa.meshcore.cz/).
 Sharing is enabled by default and controlled by the operator: `cz.health off`
 disables sampling and sensor reports; `cz.health config off` disables
@@ -269,11 +305,11 @@ configuration sharing. Use both commands to disable both parts.
 ### 🛡️ CzGuard – protection against excessive traffic
 
 **CzGuard** helps protect the repeater from excessive traffic. Only the
-repeater itself decides, by local rules; v1.18.0.03 has no central blocking.
+repeater itself decides, by local rules; there is no central blocking since v1.18.0.03.
 Inspect its status and activity with `cz.guard`, `cz.guard stats` and
 `cz.guard list`. CzGuard status in the network is on
-[tools.meshcore.cz](https://tools.meshcore.cz/) in the **CzGuard** tab; the page
-is a trial version and will be improved step by step. See the
+[tools.meshcore.cz](https://tools.meshcore.cz/czguard) in the **CzGuard** tab:
+who is limited right now, why, and how to fix it. See the
 [CLI manual](CLI-manual.md#english) for configuration details and
 [What are CzHealth and CzGuard](CO-JE-CZGUARD-A-CZHEALTH.md#english-version).
 
@@ -287,6 +323,24 @@ is a trial version and will be improved step by step. See the
 - **Repeater configuration:** home/default/flood regions in an extensible report;
   the board name is added when space permits.
 - **CzWatchdog:** optional radio silence monitoring, disabled by default.
+
+### New in v1.19.0.01
+
+- **Upstream MeshCore v1.19.0:** RadioLib 7.8.1, security fixes, a read-only
+  password (`ro.password`), new GPS commands and new boards (Heltec MeshPocket
+  V2, Heltec RC52, Wio Tracker L1 E-Ink, Raspberry Pi Pico 2 W).
+- **CzHealth:** traffic statistics of busy repeaters no longer stop at 65,535;
+  the settings report (CONFIG) goes out 1–2 hours after a firmware update or a
+  board change, and `cz.health config send` sends it now.
+- **Temperature:** the ESP32-S3 reads its chip temperature correctly, also
+  below zero; the classic ESP32 uses only an external sensor. A broken sensor
+  reading is not sent.
+- **Battery:** YomaMesh has the default ADC multiplier 1.745; `set adc.multiplier`
+  takes only 0 or 0.5–10, also with a decimal comma.
+- `get bootloader.board` (nRF52) tells boards apart by their bootloader, e.g.
+  XIAO and XIAO Sense.
+- With `powersaving` on, the GPS wakes once a day, gets a fix, sets the clock
+  and sleeps again.
 
 ### New in v1.18.0.03
 
@@ -320,8 +374,14 @@ Select the exact board file from
 | ESP32 — clean installation | `…-freshInstall-merged.bin`; erases all flash, including settings |
 | RP2040 | `.uf2` |
 
-Use [MeshCore Flasher](https://flasher.meshcore.io/) where applicable. The
-files actually attached to a release determine which builds are available.
+You can also flash MeshCore Czech firmware right from your browser with the
+community [Flasher](https://tools.meshcore.cz/flasher) (in testing): in Chrome
+or Edge, even from an Android phone over a USB cable. The Flasher also checks
+and sets up the repeater; see the
+[Flasher help](https://tools.meshcore.cz/flasher/napoveda).
+The official [MeshCore Flasher](https://flasher.meshcore.io/) can also be used
+where applicable. The files actually attached to a release determine which
+builds are available.
 
 ### Android Bluetooth DFU (nRF52)
 
@@ -360,8 +420,8 @@ devices.
 
 ### 🧪 Testing and reporting issues
 
-The maintainer reported successful v1.18.0.03 checks on XIAO nRF52, SenseCAP Solar P1,
-ProMicro and Heltec V4. This does not establish every board/sensor/wiring combination.
+The maintainer reported successful v1.19.0.01 checks on Heltec V4, XIAO nRF52,
+SenseCAP Solar P1 and AlbaMesh. This does not establish every board/sensor/wiring combination.
 
 Found a problem? Open an [issue on GitHub](https://github.com/mesh-cz/MeshCore-Czech/issues).
 Include board name, `ver`, update method, exact command and response in the
