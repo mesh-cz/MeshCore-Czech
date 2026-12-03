@@ -60,7 +60,7 @@ Pro vypnutí obou částí použijte oba příkazy.
 | `cz.health samples temperature` | Nejvyšší teplota v jednotlivých dvouhodinových úsecích. |
 | `cz.health samples current` | Průměr proudu v jednotlivých dvouhodinových úsecích. |
 | `cz.health samples humidity` | Nejvyšší vlhkost v jednotlivých dvouhodinových úsecích. |
-| `cz.health send` | Ruční DAY z uložených vzorků; nevyvolává nové okamžité měření. |
+| `cz.health send` | Ruční DAY z uložených vzorků; nevyvolává nové okamžité měření. Nejdřív hodinu po zprávě CONFIG, viz [Ruční send](#ruční-send). |
 
 První vzorek je přibližně po **60 sekundách**, další každých **30 minut**.
 Má-li repeater důvěryhodný čas (synchronizace adminem nebo GPS), vzorky se
@@ -98,8 +98,16 @@ Změna hodin limit nezkrátí. Uplynutí blokace se trvale zaznamená.
 
 Odmítnuté požadavky běžně nevytvářejí další zápisy. Při chybě úložiště
 se odeslání odmítne. Rezervace zůstává i při následném selhání zařazení zprávy;
-automatická hlášení tento ruční limit neblokuje. Po CONFIG nebo STATS může být
-nutný odstup více než hodinu. `OK - sent` neznamená potvrzené doručení na server.
+automatická hlášení tento ruční limit neblokuje. Po STATS může být nutný odstup
+více než hodinu. `OK - sent` neznamená potvrzené doručení na server.
+
+Do hodiny po zprávě CONFIG repeater ruční odeslání odmítne
+(`Err - wait after regions message`). Ostatní repeatery přeposílají od
+jednoho repeateru jen jednu zprávu za hodinu, takže by se hlášení po cestě
+zahodilo. Limit 4 hodin se tím nespotřebuje. CONFIG odchází i samo, např.
+1–2 hodiny po aktualizaci firmwaru a ještě jednou o 1–2 hodiny později;
+`cz.health check` pak ukazuje stav `config gap`. Stačí počkat hodinu, nebo
+nic neposílat: denní hlášení odejde samo.
 
 ### Diagnostika
 
@@ -514,7 +522,7 @@ Use both commands to disable both parts.
 | `cz.health samples temperature` | Maximum temperature per two-hour slot. |
 | `cz.health samples current` | Average current per two-hour slot. |
 | `cz.health samples humidity` | Maximum humidity per two-hour slot. |
-| `cz.health send` | Manual DAY using stored samples; no new immediate measurement. |
+| `cz.health send` | Manual DAY using stored samples; no new immediate measurement. At least an hour after a CONFIG message, see [Manual send](#manual-send). |
 
 First sample after about **60 seconds**, then every **30 minutes**. With a
 trusted clock (admin or GPS sync) samples are aligned to the full and half
@@ -550,8 +558,16 @@ Changing the clock cannot shorten it. Expiry is saved persistently.
 
 Rejected requests normally do not write again. Storage errors block sending;
 a reservation survives a subsequent queueing failure. The manual limit does
-not block automatic reports. CONFIG or STATS may require a gap longer than one
-hour. `OK - sent` does not confirm server delivery.
+not block automatic reports. STATS may require a gap longer than one hour.
+`OK - sent` does not confirm server delivery.
+
+Within an hour after a CONFIG message the repeater refuses a manual send
+(`Err - wait after regions message`). Other repeaters forward only one
+message per repeater and hour, so the report would be dropped on the way.
+This does not use up the four-hour limit. CONFIG also goes out by itself,
+e.g. 1–2 hours after a firmware update and once more 1–2 hours later;
+`cz.health check` then shows the state `config gap`. Wait an hour, or send
+nothing: the daily report goes out by itself.
 
 #### Diagnostics
 
