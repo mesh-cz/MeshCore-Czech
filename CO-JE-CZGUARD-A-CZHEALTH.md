@@ -9,7 +9,7 @@
 >
 > **Tak tohle je určeno přímo vám…** 👇
 
-> ℹ️ Popis platí pro firmware **MeshCore Czech v1.19.0.01**. V dalších verzích
+> ℹ️ Popis platí pro firmware **MeshCore Czech v1.19.0.02**. V dalších verzích
 > se chování může změnit.
 
 ## ⚡ V kostce
@@ -306,7 +306,7 @@ testování jsou vítané.
 >
 > **Then this is meant for you…** 👇
 
-> ℹ️ This description applies to **MeshCore Czech v1.19.0.01** firmware.
+> ℹ️ This description applies to **MeshCore Czech v1.19.0.02** firmware.
 > Behaviour may change in later versions.
 
 ### ⚡ In a nutshell

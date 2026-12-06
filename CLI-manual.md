@@ -1,8 +1,8 @@
-# CLI manuál — MeshCore Czech v1.19.0.01
+# CLI manuál — MeshCore Czech v1.19.0.02
 
 [EN — English version below](#english)
 
-Manuál vydání `v1.19.0.01` pro **repeatery**. Příkazy zadávejte
+Manuál vydání `v1.19.0.02` pro **repeatery**. Příkazy zadávejte
 jako správce přes sériový terminál nebo vzdálené administrátorské rozhraní.
 `on` zapíná, `off` vypíná. Zápis `a|b` znamená vybrat jednu možnost;
 `<hodnota>` se nahrazuje konkrétním údajem a `[údaj]` je volitelný.
@@ -101,8 +101,9 @@ se odeslání odmítne. Rezervace zůstává i při následném selhání zařaz
 automatická hlášení tento ruční limit neblokuje. Po STATS může být nutný odstup
 více než hodinu. `OK - sent` neznamená potvrzené doručení na server.
 
-Do hodiny po zprávě CONFIG repeater ruční odeslání odmítne
-(`Err - wait after regions message`). Ostatní repeatery přeposílají od
+Do hodiny po zprávě CONFIG repeater ruční odeslání odmítne a řekne, kolik
+zbývá čekat, např. `Err - wait 0h42m after config message` (v1.19.0.01
+odpovídal `Err - wait after regions message`). Ostatní repeatery přeposílají od
 jednoho repeateru jen jednu zprávu za hodinu, takže by se hlášení po cestě
 zahodilo. Limit 4 hodin se tím nespotřebuje. CONFIG odchází i samo, např.
 1–2 hodiny po aktualizaci firmwaru a ještě jednou o 1–2 hodiny později;
@@ -364,8 +365,8 @@ Skrytí údajů hostům zachovává přístup správce a neukrývá samostatné 
 | `powersaving off` | Vypnout. |
 | `get radio.rxps` | Stav RX power saving (význam výpisu níže). |
 | `set radio.rxps off` | Vypnout RXPS, rádio přijímá nepřetržitě. |
-| `set radio.rxps on` / `set radio.rxps conservative` | Opatrná úspora, úroveň 3. |
-| `set radio.rxps balanced` | Vyvážená úspora, úroveň 6. Výchozí pro novou instalaci. |
+| `set radio.rxps on` / `set radio.rxps conservative` | Opatrná úspora, úroveň 3. Výchozí od v1.19.0.02. |
+| `set radio.rxps balanced` | Vyvážená úspora, úroveň 6. Výchozí do v1.19.0.01. |
 | `set radio.rxps max` | Nejvyšší úroveň v mezích datasheetu, úroveň 8. |
 | `set radio.rxps level <1-10> [preamble <16\|32>]` | Konkrétní úroveň, volitelně s délkou preambule. |
 | `set radio.rxps max preamble <16\|32>` | Max s danou preambulí. |
@@ -377,12 +378,17 @@ Skrytí údajů hostům zachovává přístup správce a neukrývá samostatné 
   nepřetržitě (`supported=no`).
 - **Úrovně:** vyšší úroveň znamená delší spánek mezi příjmy a menší spotřebu,
   ale menší rezervu na zachycení začátku paketu. Pro běžný repeater
-  doporučujeme `balanced`.
+  doporučujeme výchozí `conservative`.
 - **Preambule:** `16` je bezpečná pro všechny odesílatele v síti; `32` dovolí
   delší spánek, ale počítá s odesílateli s delší preambulí. Bez zadání se volí
   podle SF.
-- **Výchozí stav:** nová instalace má `balanced` (úroveň 6, preambule 16).
-  Uložená volba, včetně `off`, se při aktualizaci zachová.
+- **Výchozí stav:** nová instalace má `conservative` (úroveň 3, preambule 16).
+  Repeater se zapnutým RXPS se jednou, při prvním startu v1.19.0.02,
+  přepne na `conservative`, i když měl jinou úroveň; vypnuté RXPS zůstane
+  vypnuté. Pozdější volba, včetně `off`, se při aktualizaci zachová.
+- **Oprava ve v1.19.0.02:** repeater se zapnutým RXPS mohl hodinu i déle
+  nevysílat, protože se na dobu vysílání ptal spícího rádia. Doba vysílání
+  se teď počítá z nastavení LoRa. [Podrobnosti opravy](fixes/RXPS-time-on-air.md).
 - **Výpis `get radio.rxps`:** `desired` = uložené on/off; `effective` =
   `armed` (úspora běží) nebo `continuous` (nepřetržitý příjem); `supported` =
   jestli to rádio umí; `err` / `fail` = poslední chyba a počet nezdarů;
@@ -408,9 +414,9 @@ sám restartuje. Hodí se pro repeatery na těžko dostupných místech.
 |---|---|
 | `cz.watchdog` | Souhrn: zapnuto/vypnuto, limit v minutách a počet restartů. |
 | `cz.watchdog.silence` | Je hlídání zapnuté? |
-| `cz.watchdog.silence on` / `cz.watchdog.silence off` | Zapnout / vypnout. Výchozí: vypnuto. |
+| `cz.watchdog.silence on` / `cz.watchdog.silence off` | Zapnout / vypnout. Výchozí: zapnuto (od v1.19.0.02). |
 | `cz.watchdog.silence.timeout` | Limit ticha v minutách. |
-| `cz.watchdog.silence.timeout <1-240>` | Nastavit limit. Výchozí 60 minut. |
+| `cz.watchdog.silence.timeout <1-240>` | Nastavit limit. Výchozí 30 minut (od v1.19.0.02, dřív 60). |
 | `cz.watchdog.reboots` | Kolikrát watchdog repeater restartoval. |
 
 - Odpočet ticha nulují skutečně přijaté pakety a dokončené vysílání.
@@ -419,7 +425,11 @@ sám restartuje. Hodí se pro repeatery na těžko dostupných místech.
 - Počítadlo restartů počítá jen restarty od watchdogu. Na nRF52 přežije běžný
   restart (nejvýš 255); po odpojení napájení nebo OTA se může vynulovat,
   na ostatních platformách platí jen do restartu.
-- Nastavení se ukládá a přežije restart i aktualizaci.
+- Od v1.19.0.02 je hlídání u repeaterů zapnuté s limitem 30 minut.
+  Repeater v provozu to dostane jednou, při prvním startu této verze, i když
+  měl hlídání vypnuté nebo jiný limit.
+- Nastavení se ukládá a přežije restart i aktualizaci; pozdější
+  `cz.watchdog.silence off` nebo jiný limit už zůstane.
 
 ## 8. Čas a aktualizace
 
@@ -466,7 +476,7 @@ Hesla neposílejte. [Přehled změn](CHANGELOG.md).
 
 ## English
 
-CLI manual for the **`v1.19.0.01` repeater** release. Use an
+CLI manual for the **`v1.19.0.02` repeater** release. Use an
 administrator serial terminal or authenticated remote admin interface.
 `on` enables, `off` disables; `a|b` means choose one, `<value>` is a placeholder,
 and `[value]` is optional.
@@ -562,7 +572,8 @@ not block automatic reports. STATS may require a gap longer than one hour.
 `OK - sent` does not confirm server delivery.
 
 Within an hour after a CONFIG message the repeater refuses a manual send
-(`Err - wait after regions message`). Other repeaters forward only one
+and says how long is left, e.g. `Err - wait 0h42m after config message`
+(v1.19.0.01 said `Err - wait after regions message`). Other repeaters forward only one
 message per repeater and hour, so the report would be dropped on the way.
 This does not use up the four-hour limit. CONFIG also goes out by itself,
 e.g. 1–2 hours after a firmware update and once more 1–2 hours later;
@@ -820,8 +831,8 @@ preserves administrator access and does not conceal separate CzHealth reports.
 | `powersaving off` | Disable. |
 | `get radio.rxps` | RX power saving status (output explained below). |
 | `set radio.rxps off` | Disable RXPS; the radio receives continuously. |
-| `set radio.rxps on` / `set radio.rxps conservative` | Careful saving, level 3. |
-| `set radio.rxps balanced` | Balanced saving, level 6. Default for a fresh install. |
+| `set radio.rxps on` / `set radio.rxps conservative` | Careful saving, level 3. Default since v1.19.0.02. |
+| `set radio.rxps balanced` | Balanced saving, level 6. Default up to v1.19.0.01. |
 | `set radio.rxps max` | Highest level within the datasheet limits, level 8. |
 | `set radio.rxps level <1-10> [preamble <16\|32>]` | A specific level, optionally with the preamble length. |
 | `set radio.rxps max preamble <16\|32>` | Max with the given preamble. |
@@ -833,12 +844,18 @@ preserves administrator access and does not conceal separate CzHealth reports.
   receive continuously (`supported=no`).
 - **Levels:** a higher level means longer sleep between receive windows and
   lower consumption, but less margin to catch the start of a packet. For an
-  ordinary repeater we recommend `balanced`.
+  ordinary repeater we recommend the default `conservative`.
 - **Preamble:** `16` is safe for all senders in the network; `32` allows longer
   sleep but assumes senders with a longer preamble. Without it the value
   follows the SF.
-- **Default:** a fresh install uses `balanced` (level 6, preamble 16). A saved
-  choice, including `off`, is kept across updates.
+- **Default:** a fresh install uses `conservative` (level 3, preamble 16).
+  A repeater with RXPS on switches to `conservative` once, at the first boot
+  of v1.19.0.02, even if it had another level; RXPS that is off stays off.
+  A later choice, including `off`, is kept across updates.
+- **Fixed in v1.19.0.02:** a repeater with RXPS on could stop transmitting
+  for an hour or more, because it asked the sleeping radio for the time on
+  air. The time on air is now calculated from the LoRa settings.
+  [Fix details](fixes/RXPS-time-on-air.md#english).
 - **`get radio.rxps` output:** `desired` = saved on/off; `effective` = `armed`
   (saving active) or `continuous` (continuous receive); `supported` = whether
   the radio can do it; `err` / `fail` = last error and failure count; `level`,
@@ -864,9 +881,9 @@ repeater restarts itself. Useful for repeaters in hard-to-reach places.
 |---|---|
 | `cz.watchdog` | Summary: on/off, limit in minutes and restart count. |
 | `cz.watchdog.silence` | Is the watchdog on? |
-| `cz.watchdog.silence on` / `cz.watchdog.silence off` | Enable / disable. Default: off. |
+| `cz.watchdog.silence on` / `cz.watchdog.silence off` | Enable / disable. Default: on (since v1.19.0.02). |
 | `cz.watchdog.silence.timeout` | Silence limit in minutes. |
-| `cz.watchdog.silence.timeout <1-240>` | Set the limit. Default 60 minutes. |
+| `cz.watchdog.silence.timeout <1-240>` | Set the limit. Default 30 minutes (since v1.19.0.02, before 60). |
 | `cz.watchdog.reboots` | How many times the watchdog restarted the repeater. |
 
 - Real received packets and completed transmissions reset the silence timer.
@@ -875,7 +892,11 @@ repeater restarts itself. Useful for repeaters in hard-to-reach places.
 - The counter counts only watchdog restarts. On nRF52 it survives an ordinary
   restart (up to 255); power loss or OTA may clear it, on other platforms it
   lasts until the next restart.
-- The settings are saved and survive restarts and updates.
+- Since v1.19.0.02 the watchdog is on for repeaters with a 30-minute limit.
+  A repeater in service gets this once, at the first boot of this version,
+  even if the watchdog was off or had another limit.
+- The settings are saved and survive restarts and updates; a later
+  `cz.watchdog.silence off` or another limit is kept.
 
 ### 8. Clock and updates
 

@@ -7,6 +7,40 @@ Přehled komunitních úprav vůči původnímu
 Soubory vydání: [Releases](https://github.com/mesh-cz/MeshCore-Czech/releases).
 Použití: [README](README.md) a [CLI manuál](CLI-manual.md).
 
+## `v1.19.0.02` — stabilní vydání
+
+Opravné vydání pro repeatery, navazuje na v1.19.0.01.
+
+### Opravy
+
+- **RXPS:** repeater se zapnutým úsporným příjmem mohl na hodinu i déle
+  přestat vysílat, někdy i přijímat, a vzpamatoval se sám nebo až po
+  restartu. Firmware se na dobu vysílání ptal rádia; když rádio spalo,
+  chybná odpověď se brala jako vysílání delší než hodina. Doba vysílání se
+  teď počítá z nastavení LoRa. Týká se rádií SX1262 a LR1110 a je i ve
+  v1.18.0.03. Chybu popsal jhuebert v
+  [IoTThinks/EasySkyMesh#141](https://github.com/IoTThinks/EasySkyMesh/issues/141).
+  Podrobnosti opravy: [fixes/RXPS-time-on-air.md](fixes/RXPS-time-on-air.md).
+
+### Výchozí nastavení repeaterů
+
+- **CzWatchdog** zapnutý s limitem 30 minut (dřív vypnutý, 60 minut).
+- **RXPS** v profilu Conservative, úroveň 3 (dřív Balanced, úroveň 6).
+- Nová instalace dostane obojí. Repeater v provozu jednou, při prvním startu
+  této verze, i když měl nastaveno něco jiného; vypnuté RXPS zůstane
+  vypnuté. Pozdější volba správce už zůstane.
+
+### CzHealth
+
+- `cz.health send` do hodiny po zprávě CONFIG odpoví, kolik zbývá čekat,
+  např. `Err - wait 0h42m after config message` (dřív
+  `Err - wait after regions message`).
+
+### Stav ověření
+
+- Správce ověřil vydání na svých repeaterech: Heltec V4, XIAO nRF52,
+  SenseCAP Solar P1 a AlbaMesh.
+
 ## `v1.19.0.01` — stabilní vydání
 
 Stabilní komunitní vydání pro repeatery. Navazuje na v1.18.0.03 a přináší
@@ -218,6 +252,41 @@ Community changes relative to upstream
 [MeshCore](https://github.com/meshcore-dev/MeshCore).
 Downloads: [Releases](https://github.com/mesh-cz/MeshCore-Czech/releases).
 Usage: [README](README.md#english), [CLI manual](CLI-manual.md#english).
+
+### `v1.19.0.02` — stable release
+
+Bug-fix repeater release that follows v1.19.0.01.
+
+#### Fixes
+
+- **RXPS:** a repeater with RX power saving on could stop transmitting,
+  sometimes also receiving, for an hour or more, and recovered on its own or
+  only after a restart. The firmware asked the radio for the time on air;
+  when the radio was asleep, the failed answer was taken as more than an hour
+  of transmitting. The time on air is now calculated from the LoRa settings.
+  It affects SX1262 and LR1110 radios and is in v1.18.0.03 too. Reported by
+  jhuebert in
+  [IoTThinks/EasySkyMesh#141](https://github.com/IoTThinks/EasySkyMesh/issues/141).
+  Fix details: [fixes/RXPS-time-on-air.md](fixes/RXPS-time-on-air.md#english).
+
+#### Repeater defaults
+
+- **CzWatchdog** on with a 30-minute limit (before: off, 60 minutes).
+- **RXPS** in the Conservative profile, level 3 (before: Balanced, level 6).
+- A fresh install gets both. A repeater in service gets them once, at the
+  first boot of this version, even if it had other settings; RXPS that is off
+  stays off. A later administrator choice is kept.
+
+#### CzHealth
+
+- Within an hour after a CONFIG message `cz.health send` says how long is
+  left, e.g. `Err - wait 0h42m after config message` (before:
+  `Err - wait after regions message`).
+
+#### Validation status
+
+- The maintainer verified the release on their own repeaters: Heltec V4,
+  XIAO nRF52, SenseCAP Solar P1 and AlbaMesh.
 
 ### `v1.19.0.01` — stable release
 

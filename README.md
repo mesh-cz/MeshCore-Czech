@@ -33,13 +33,13 @@ a dalších přispěvatelů.
 > - Před aktualizací si **exportujte a bezpečně uložte zálohu nastavení a identity repeateru**, pokud to používaná aplikace umožňuje. Stáhněte si také dosavadní funkční firmware pro svou desku pro případ obnovy.
 > - Pro minimalizaci problémů při Bluetooth OTA na nRF52 **použijte doporučené nastavení nRF Device Firmware Update uvedené níže**: [nastavení DFU](#bluetooth-dfu-na-androidu-nrf52). Samotné dokončení přenosu nenahrazuje kontrolu funkčnosti přes LoRa a příkazem `ver`.
 
-**Aktuální vydání:** [v1.19.0.01](https://github.com/mesh-cz/MeshCore-Czech/releases/tag/v1.19.0.01).
+**Aktuální vydání:** [v1.19.0.02](https://github.com/mesh-cz/MeshCore-Czech/releases/tag/v1.19.0.02).
 
 <a id="rychly-start"></a>
 
 ## 🚀 Rychle po nahrání firmwaru
 
-1. Z [vydání v1.19.0.01](https://github.com/mesh-cz/MeshCore-Czech/releases/tag/v1.19.0.01)
+1. Z [vydání v1.19.0.02](https://github.com/mesh-cz/MeshCore-Czech/releases/tag/v1.19.0.02)
    vyberte a nahrajte soubor pro svou desku, nebo firmware nahrajte přímo
    z prohlížeče komunitním [Flasherem](https://tools.meshcore.cz/flasher).
    Pro nRF52 si před OTA přečtěte
@@ -101,7 +101,19 @@ jsou v [CLI manuálu](CLI-manual.md) a v popisu
   články v sérii, zdroje měření, uptime a důvod restartu.
 - **Konfigurace repeateru:** domácí, výchozí a flood regiony v rozšiřitelné zprávě;
   podle volného místa doplňuje také název desky.
-- **CzWatchdog:** volitelné sledování rádiového ticha; výchozí stav je vypnuto.
+- **CzWatchdog:** hlídání rádiového ticha; u repeaterů je od v1.19.0.02
+  zapnuté s limitem 30 minut.
+
+### Novinky v1.19.0.02
+
+- **Oprava RXPS:** repeater se zapnutým úsporným příjmem (RXPS) mohl na
+  hodinu i déle přestat vysílat. Chyba je i ve v1.18.0.03, aktualizaci
+  doporučujeme. [Podrobnosti opravy](fixes/RXPS-time-on-air.md).
+- **Výchozí nastavení repeaterů:** CzWatchdog zapnutý s limitem 30 minut,
+  RXPS v profilu Conservative. Repeatery v provozu je dostanou jednou, při
+  prvním startu této verze, i když měly nastaveno něco jiného; vypnuté RXPS
+  zůstane vypnuté. Jiné nastavení zadejte po aktualizaci znovu.
+- `cz.health send` do hodiny po zprávě CONFIG řekne, kolik zbývá čekat.
 
 ### Novinky v1.19.0.01
 
@@ -199,7 +211,7 @@ všech nahraných zařízení.
 
 ## 🧪 Ověření a hlášení potíží
 
-Správce potvrdil funkční testy v1.19.0.01 na Heltec V4, XIAO nRF52,
+Správce potvrdil funkční testy v1.19.0.02 na Heltec V4, XIAO nRF52,
 SenseCAP Solar P1 a AlbaMesh.
 Výsledek konkrétní desky nezaručuje všechny kombinace čidel a zapojení.
 
@@ -254,14 +266,14 @@ authors and other contributors.
 > - Before updating, **export and securely save a backup of the repeater configuration and identity**, if your application supports it. Also download the previously working firmware for your exact board for recovery.
 > - To minimize nRF52 Bluetooth OTA problems, **use the recommended nRF Device Firmware Update settings below**: [DFU settings](#android-bluetooth-dfu-nrf52). A completed transfer does not replace checking LoRa operation and `ver`.
 
-**Current release:** [v1.19.0.01](https://github.com/mesh-cz/MeshCore-Czech/releases/tag/v1.19.0.01).
+**Current release:** [v1.19.0.02](https://github.com/mesh-cz/MeshCore-Czech/releases/tag/v1.19.0.02).
 
 <a id="quick-start-en"></a>
 
 ### 🚀 Quick start after flashing
 
 1. Download and flash the file for your board from the
-   [v1.19.0.01 release](https://github.com/mesh-cz/MeshCore-Czech/releases/tag/v1.19.0.01),
+   [v1.19.0.02 release](https://github.com/mesh-cz/MeshCore-Czech/releases/tag/v1.19.0.02),
    or flash the firmware right from your browser with the community
    [Flasher](https://tools.meshcore.cz/flasher).
    Before nRF52 OTA, read the [Bluetooth DFU settings](#android-bluetooth-dfu-nrf52).
@@ -322,7 +334,20 @@ who is limited right now, why, and how to fix it. See the
   battery chemistry, series cells, measurement sources, uptime and restart reason.
 - **Repeater configuration:** home/default/flood regions in an extensible report;
   the board name is added when space permits.
-- **CzWatchdog:** optional radio silence monitoring, disabled by default.
+- **CzWatchdog:** radio silence monitoring; on repeaters it is on with a
+  30-minute limit since v1.19.0.02.
+
+### New in v1.19.0.02
+
+- **RXPS fix:** a repeater with RX power saving (RXPS) on could stop
+  transmitting for an hour or more. The bug is in v1.18.0.03 too, updating
+  is recommended. [Fix details](fixes/RXPS-time-on-air.md#english).
+- **Repeater defaults:** CzWatchdog on with a 30-minute limit, RXPS in the
+  Conservative profile. Repeaters in service get them once, at the first
+  boot of this version, even if they had other settings; RXPS that is off
+  stays off. Enter other settings again after the update.
+- Within an hour after a CONFIG message `cz.health send` says how long is
+  left to wait.
 
 ### New in v1.19.0.01
 
@@ -420,7 +445,7 @@ devices.
 
 ### 🧪 Testing and reporting issues
 
-The maintainer reported successful v1.19.0.01 checks on Heltec V4, XIAO nRF52,
+The maintainer reported successful v1.19.0.02 checks on Heltec V4, XIAO nRF52,
 SenseCAP Solar P1 and AlbaMesh. This does not establish every board/sensor/wiring combination.
 
 Found a problem? Open an [issue on GitHub](https://github.com/mesh-cz/MeshCore-Czech/issues).
