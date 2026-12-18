@@ -7,6 +7,84 @@ Přehled komunitních úprav vůči původnímu
 Soubory vydání: [Releases](https://github.com/mesh-cz/MeshCore-Czech/releases).
 Použití: [README](README.md) a [CLI manuál](CLI-manual.md).
 
+## `v1.19.0.03` — stabilní vydání
+
+Vydání pro repeatery, navazuje na v1.19.0.02.
+
+### Opravy
+
+- **Přihlášení na repeater projde vždy.** Se zapnutým CzGuard se majitelé
+  nemohli přihlásit na vlastní repeater.
+  - Ostatní repeatery přihlašovací požadavky už nikdy neomezují, flood ani
+    direct. Limit přeposílání flood přihlášení (víc než 30 za hodinu na
+    jeden repeater → 12 h nepřeposílat) je zrušený i s příkazem
+    `cz.guard login flood`; uložené limity starších verzí se při startu
+    zahodí.
+  - Ochrana přihlášení (`cz.guard login`) jen hlídá: správné heslo přihlásí
+    vždy, i po mnoha špatných. Špatná hesla se počítají jen u klíčů, které
+    nejsou v ACL; prázdné heslo (kontrola ACL) se nepočítá nikdy. Označené
+    klíče jsou dál vidět v `cz.guard login list` a v reportu CzGuard.
+
+### Výchozí nastavení repeaterů
+
+- **RXPS vypnutý.** Každý repeater ho jednou, při prvním startu této verze,
+  vypne, ať byl zapnutý, nebo ne. Uložená úroveň zůstává, `set radio.rxps on`
+  vrátí Conservative. Pozdější volba správce už zůstane. Nová instalace
+  začíná s RXPS vypnutým.
+
+### Aktualizace firmwaru
+
+- **Rádiem – LDFU (jen nRF52):** `start ldfu ota [MHz]` restartuje repeater
+  do bootloaderu LDFU; firmware pak pošle LDFU updater (Heltec V4, Heltec V3
+  nebo XIAO ESP32-S3 + Wio-SX1262).
+  - Jen s bootloaderem LDFU (`get bootloader.ver` začíná `ldfu-`), jinak
+    `ERR: bootloader is not LDFU`. Na ESP32 a ostatních platformách
+    `ERR: LDFU is for nRF52 only`.
+  - Frekvence 430–440, 863–870 a 902–928 MHz (nejvýš 3 desetinná místa),
+    výchozí 869,525 MHz. Odpověď `OK: LDFU id … f 869.525 token …`; token
+    potřebuje updater. Restart přijde po odeslání odpovědi, za 2–10 s.
+  - Z konzole USB i vzdáleně přes admin CLI.
+  - S bootloaderem LDFU 1.0.1 a novějším se požadavek zapíše i do flash,
+    takže přežije restart, který se změní v Cold Boot.
+  - Návod, bootloader a updater: [tools.meshcore.cz/ldfu](https://tools.meshcore.cz/ldfu),
+    dokumentace: [LDFU](https://github.com/mesh-cz/LDFU).
+- **Bluetooth (`start ota`, nRF52):**
+  - nRF52840 nabízí DFU s výkonem +8 dBm místo +4 dBm;
+  - podle bootloaderu: LDFU → `ERR: LDFU bootloader, use: start ldfu ota`;
+    GDFU → restart rovnou do bootloaderu (`OK: 0x<target id>`, z oficiálního
+    MeshCore PR #3938); ostatní (OTAFIX, Adafruit) jako dřív;
+  - odmítnutí obsahuje důvod místo holého `Error`.
+- `start ota` i `start ldfu ota` vypnou RXPS do konce běhu; uložené
+  `radio.rxps` se nemění.
+
+### CzGuard
+
+- Reporty jsou úplné: STATUS počítá omezené zdroje podle stavu (ban, limit,
+  test, po trestu) a report jich vypíše až 72 v nejvýš 8 částech (dřív 27
+  ve 3). Repeater s méně než 27 omezenými zdroji posílá totéž co dřív.
+
+### Desky a čidla
+
+- **Waveshare RP2040-LoRa:** čidla prostředí na I2C0 (SDA GP4, SCL GP5,
+  sdílené s RTC): INA219, INA226, INA260, INA3221, AHT20, BME280, BMP280,
+  SHT4x.
+- **INA226** se pozná podle ID čipu na 0x40 i 0x44 a na 0x40 se hledá před
+  INA219. Dřív se INA226 na 0x40 (např. modul LaskaKit) brala jako INA219
+  se špatným napětím a SHT40 na 0x44 mohl být považován za INA226.
+
+### Známá omezení
+
+- **YomaMesh:** podle článku a verze desky nice!nano se restart někdy změní
+  v Cold Boot a repeater se do bootloaderu LDFU nedostane. Aktualizace
+  rádiem je na vlastní zvážení; před ní `reboot` a `powerlog`, pokračovat
+  jen při **Soft Reset**.
+- **ProMicro (Faketec):** aktualizace rádiem zatím nefunguje, použijte USB.
+
+### Stav ověření
+
+- Testeři ověřili stejný kód jako testovací sestavení před vydáním, včetně
+  aktualizace rádiem; výjimky viz Známá omezení.
+
 ## `v1.19.0.02` — stabilní vydání
 
 Opravné vydání pro repeatery, navazuje na v1.19.0.01.
@@ -252,6 +330,88 @@ Community changes relative to upstream
 [MeshCore](https://github.com/meshcore-dev/MeshCore).
 Downloads: [Releases](https://github.com/mesh-cz/MeshCore-Czech/releases).
 Usage: [README](README.md#english), [CLI manual](CLI-manual.md#english).
+
+### `v1.19.0.03` — stable release
+
+Repeater release that follows v1.19.0.02.
+
+#### Fixes
+
+- **Repeater login always gets through.** With CzGuard on, owners could not
+  log in to their own repeater.
+  - Other repeaters never limit login requests any more, flood or direct.
+    The forwarding limit for flood logins (more than 30 an hour for one
+    repeater → 12 h not forwarded) is gone, together with
+    `cz.guard login flood`; saved limits of older versions are dropped at
+    boot.
+  - The login guard (`cz.guard login`) only watches: a correct password
+    always logs in, also after many wrong ones. Wrong passwords count only
+    for keys that are not in the ACL; a blank password (the ACL check) never
+    counts. Marked keys still show in `cz.guard login list` and in the
+    CzGuard report.
+
+#### Repeater defaults
+
+- **RXPS off.** Every repeater switches it off once, at the first boot of
+  this version, whether it was on or not. The saved level stays,
+  `set radio.rxps on` brings back Conservative. A later administrator choice
+  is kept. New installs start with RXPS off.
+
+#### Firmware updates
+
+- **Over the radio – LDFU (nRF52 only):** `start ldfu ota [MHz]` restarts the
+  repeater into the LDFU bootloader; an LDFU updater (Heltec V4, Heltec V3 or
+  XIAO ESP32-S3 + Wio-SX1262) then sends the firmware.
+  - Only with the LDFU bootloader (`get bootloader.ver` starts with `ldfu-`),
+    otherwise `ERR: bootloader is not LDFU`. On ESP32 and the other platforms
+    `ERR: LDFU is for nRF52 only`.
+  - Frequencies 430–440, 863–870 and 902–928 MHz (at most 3 decimals),
+    default 869.525 MHz. The answer is `OK: LDFU id … f 869.525 token …`;
+    the updater needs the token. The restart follows once the answer is sent,
+    after 2–10 s.
+  - From the USB console and remotely through the admin CLI.
+  - With LDFU bootloader 1.0.1 and newer the request is also written to
+    flash, so it survives a restart that turns into a Cold Boot.
+  - Guide, bootloader and updater: [tools.meshcore.cz/ldfu](https://tools.meshcore.cz/ldfu),
+    documentation: [LDFU](https://github.com/mesh-cz/LDFU).
+- **Bluetooth (`start ota`, nRF52):**
+  - the nRF52840 advertises the DFU at +8 dBm instead of +4 dBm;
+  - by bootloader: LDFU → `ERR: LDFU bootloader, use: start ldfu ota`;
+    GDFU → restarts straight into the bootloader (`OK: 0x<target id>`, from
+    upstream MeshCore PR #3938); others (OTAFIX, Adafruit) as before;
+  - a refusal gives the reason instead of a bare `Error`.
+- `start ota` and `start ldfu ota` switch RXPS off for the rest of the run;
+  the saved `radio.rxps` does not change.
+
+#### CzGuard
+
+- Complete reports: the STATUS counts limited sources by state (ban, limit,
+  test, after a penalty) and a report lists up to 72 of them in at most 8
+  parts (27 in 3 before). A repeater with fewer than 27 limited sources sends
+  what it sent before.
+
+#### Boards and sensors
+
+- **Waveshare RP2040-LoRa:** environment sensors on I2C0 (SDA GP4, SCL GP5,
+  shared with the RTC): INA219, INA226, INA260, INA3221, AHT20, BME280,
+  BMP280, SHT4x.
+- **INA226** is recognised by its chip ID at 0x40 and 0x44 and looked for at
+  0x40 before the INA219. Before, an INA226 at 0x40 (e.g. the LaskaKit module)
+  was taken for an INA219 with a wrong voltage, and an SHT40 at 0x44 could be
+  taken for an INA226.
+
+#### Known limitations
+
+- **YomaMesh:** depending on the cell and the nice!nano version, the restart
+  sometimes turns into a Cold Boot and the repeater does not get into the
+  LDFU bootloader. The radio update is at your own discretion; run `reboot`
+  and `powerlog` first and go on only with **Soft Reset**.
+- **ProMicro (Faketec):** the radio update does not work yet; use USB.
+
+#### Verification
+
+- Testers checked the same code as the test build before the release,
+  including radio updates; for the exceptions see Known limitations.
 
 ### `v1.19.0.02` — stable release
 

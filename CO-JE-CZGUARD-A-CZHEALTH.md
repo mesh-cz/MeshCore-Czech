@@ -9,7 +9,7 @@
 >
 > **Tak tohle je určeno přímo vám…** 👇
 
-> ℹ️ Popis platí pro firmware **MeshCore Czech v1.19.0.02**. V dalších verzích
+> ℹ️ Popis platí pro firmware **MeshCore Czech v1.19.0.03**. V dalších verzích
 > se chování může změnit.
 
 ## ⚡ V kostce
@@ -168,18 +168,17 @@ přeposlat dál. Když nějaký proud floodí **nepřetržitě**, repeater ho p�
 **✅ Dělá:**
 
 - sleduje vybrané druhy flood provozu: některé kanálové zprávy, opakované
-  adverty a určité dotazy a pokusy o přihlášení,
+  adverty a určité dotazy (pokusy o přihlášení přeposílá vždy),
 - u proudu, který neustále zatěžuje síť, nejdřív omezí jeho dosah, a když
   to pokračuje, dočasně ho přestane přeposílat,
 - po čase situaci znovu vyhodnotí; když flood přestane, omezení skončí,
-- chrání správu repeateru před hádáním hesel: po opakovaných špatných heslech
-  dočasně nepřijme přihlášení z daného klíče.
+- hlídá hádání hesel na správu repeateru: klíč s opakovanými špatnými hesly
+  označí a ukáže ve výpisu a v reportu; správné heslo ale přihlásí vždy.
 
 **❌ Nedělá:**
 
 - **neblokuje uživatele ani zařízení**, omezuje jen konkrétní proud flood
-  provozu (jedinou výjimkou je dočasné odmítnutí přihlášení po opakovaném
-  špatném hesle),
+  provozu; přihlášení na repeater nikdy neomezuje,
 - nesahá na přímo směrované zprávy ani na prioritní kontakty,
 - nečte obsah zpráv a neposuzuje, o čem se píše, sleduje jen četnost,
 - nedokáže zabránit tomu, aby rádiové vysílání fyzicky doletělo k okolním
@@ -306,7 +305,7 @@ testování jsou vítané.
 >
 > **Then this is meant for you…** 👇
 
-> ℹ️ This description applies to **MeshCore Czech v1.19.0.02** firmware.
+> ℹ️ This description applies to **MeshCore Czech v1.19.0.03** firmware.
 > Behaviour may change in later versions.
 
 ### ⚡ In a nutshell
@@ -472,19 +471,19 @@ stops spreading it into the network. All other traffic passes unchanged.
 **✅ It does:**
 
 - watch selected kinds of flood traffic: some channel messages, repeated
-  adverts and certain queries and login attempts,
+  adverts and certain queries (login attempts are always forwarded),
 - for a stream that keeps loading the network, first limit its reach and,
   if it continues, temporarily stop forwarding it,
 - re-evaluate the situation after a while; when the flooding stops, the
   limit ends,
-- protect the repeater administration against password guessing: after
-  repeated wrong passwords it temporarily refuses logins from that key.
+- watch password guessing on the repeater administration: a key with
+  repeated wrong passwords is marked and shown in the list and the report;
+  a correct password still always logs in.
 
 **❌ It doesn't:**
 
 - **block users or devices**; it only limits a specific stream of flood
-  traffic (the only exception is a temporary login refusal after repeated
-  wrong passwords),
+  traffic, and it never limits logins to a repeater,
 - touch directly routed messages or priority contacts,
 - read message content or judge what is being written; it only looks at
   frequency,

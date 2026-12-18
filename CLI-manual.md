@@ -1,8 +1,8 @@
-# CLI manuál — MeshCore Czech v1.19.0.02
+# CLI manuál — MeshCore Czech v1.19.0.03
 
 [EN — English version below](#english)
 
-Manuál vydání `v1.19.0.02` pro **repeatery**. Příkazy zadávejte
+Manuál vydání `v1.19.0.03` pro **repeatery**. Příkazy zadávejte
 jako správce přes sériový terminál nebo vzdálené administrátorské rozhraní.
 `on` zapíná, `off` vypíná. Zápis `a|b` znamená vybrat jednu možnost;
 `<hodnota>` se nahrazuje konkrétním údajem a `[údaj]` je volitelný.
@@ -299,41 +299,42 @@ soubory z dřívějších verzí repeater při startu smaže.
 Repeater posílá o své ochraně krátký report: první 5–30 minut po startu,
 potom jen při novém banu nebo jeho konci (nejvýš jednou za 6 hodin)
 a jednou denně. Omezení, zkušební den ani vyšší stupeň banu report nevyvolají.
-Nová blokace přihlášení (viz níže) vyvolá report během několika minut, nejvýš
-jednou za 6 hodin.
+Nové označení klíče ochranou přihlášení (viz níže) vyvolá report během několika
+minut, nejvýš jednou za 6 hodin.
 
 ### Ochrana proti hádání hesel
 
 | Příkaz | Význam |
 |---|---|
-| `cz.guard login` / `cz.guard login help` | Stav (limity, zablokované klíče, špatná hesla, odmítnuté pokusy, blokace) / nápověda. |
-| `cz.guard login on` / `cz.guard login off` | Zapnout/vypnout ochranu přihlášení. Výchozí: zapnuto. |
-| `cz.guard login list` | Zablokované klíče: začátek klíče, zbývající čas, počet špatných hesel. |
-| `cz.guard login unlock` | Zrušit všechny blokace přihlášení. |
-| `cz.guard login key <3-100>` | Kolik špatných hesel z jednoho klíče klíč zablokuje. Výchozí 10. |
-| `cz.guard login all <5-250>` | Kolik špatných hesel ze všech klíčů dohromady zablokuje všechny neznámé klíče. Výchozí 30. |
+| `cz.guard login` / `cz.guard login help` | Stav (`watch only`, limity, označené klíče, špatná hesla, počet označení) / nápověda. |
+| `cz.guard login on` / `cz.guard login off` | Zapnout/vypnout hlídání přihlášení. Výchozí: zapnuto. |
+| `cz.guard login list` | Označené klíče: začátek klíče, zbývající čas, počet špatných hesel. |
+| `cz.guard login unlock` | Zrušit všechna označení. |
+| `cz.guard login key <3-100>` | Kolik špatných hesel z jednoho klíče ho označí. Výchozí 10. |
+| `cz.guard login all <5-250>` | Kolik špatných hesel ze všech klíčů dohromady označí všechny neznámé klíče. Výchozí 30. |
 | `cz.guard login window <5-120>` | Okno v minutách, ve kterém se špatná hesla počítají. Výchozí 15. |
-| `cz.guard login lock <5-240>` | Délka první blokace v minutách. Výchozí 15. |
-| `cz.guard login flood` | Zobrazit limit přeposílání flood přihlášení. |
-| `cz.guard login flood <počet> <min> <ban min>` | Nastavit ho: počet 5–250, okno 5–240 min, ban 10–2880 min. Výchozí 30 za 60 min, ban 720 min (12 h). |
+| `cz.guard login lock <5-240>` | Délka prvního označení v minutách. Výchozí 15. |
 
+- **Od v1.19.0.03 ochrana jen hlídá:** repeater kvůli ní přihlášení nikdy
+  neodmítne, správné heslo přihlásí vždy, i po mnoha špatných. Klíč, který
+  hádal příliš často, se jen označí; je vidět v `cz.guard login list`
+  a v reportu CzGuard. (Dřív blokace odmítala i správné heslo a majitelé se
+  nedostali na vlastní repeater.)
 - Platí pro přihlášení administrátora, hosta i heslem jen pro čtení
-  (`ro.password`). Klíče, které už jsou v ACL jako
-  administrátor, se nikdy neblokují; nového administrátora lze vždy přidat
-  přes sériovou konzoli.
-- Během blokace repeater heslo vůbec nekontroluje, odmítne i správné a neodpoví,
-  stejně jako u špatného hesla.
-- Další blokace do 24 hodin po předchozí trvá dvojnásob: u jednoho klíče
-  nejvýš 12 hodin, u všech klíčů nejvýš 2 hodiny. Správné heslo mimo blokaci
-  vynuluje počítadlo daného klíče.
-- Blokace a počítadla jsou jen v paměti a restart je smaže; nastavení se ukládá.
+  (`ro.password`). Špatná hesla se počítají jen u klíčů, které nejsou v ACL;
+  prázdné heslo (kontrola ACL) se nepočítá nikdy.
+- Další označení do 24 hodin po předchozím trvá dvojnásob: u jednoho klíče
+  nejvýš 12 hodin, u všech klíčů nejvýš 2 hodiny. Správné heslo vynuluje
+  počítadlo daného klíče.
+- Označení a počítadla jsou jen v paměti a restart je smaže; nastavení se ukládá.
 - Má-li repeater výchozí heslo administrátora, `cz.guard` a `cz.guard login`
   zobrazí `! default admin password - change it`. Heslo změňte příkazem
   `password <nové heslo>`.
-- **Flood přihlášení:** repeater přeposílá flood žádosti o přihlášení
-  k jednomu cílovému repeateru (od kohokoli) jen do nastaveného limitu; nad něj
-  je po dobu banu nepřeposílá. Tento limit patří pod `cz.guard on/off`
-  a `cz.guard dryrun`, ne pod `cz.guard login on/off`.
+- **Flood přihlášení:** od v1.19.0.03 repeater přeposílá žádosti
+  o přihlášení k ostatním repeaterům vždy, flood i direct, bez limitu.
+  Dřívější limit (víc než 30 za hodinu k jednomu repeateru → 12 h
+  nepřeposílat) je zrušený; `cz.guard login flood` už jen vypíše, že limit
+  není.
 
 ## 7. Úspory, Repeat, watchdog a hosté
 
@@ -364,8 +365,8 @@ Skrytí údajů hostům zachovává přístup správce a neukrývá samostatné 
 | `powersaving on` | Zapnout. nRF52 hned; ESP32 po 5 minutách a sériová konzole se vypne; desky s bridgem nepodporují. |
 | `powersaving off` | Vypnout. |
 | `get radio.rxps` | Stav RX power saving (význam výpisu níže). |
-| `set radio.rxps off` | Vypnout RXPS, rádio přijímá nepřetržitě. |
-| `set radio.rxps on` / `set radio.rxps conservative` | Opatrná úspora, úroveň 3. Výchozí od v1.19.0.02. |
+| `set radio.rxps off` | Vypnout RXPS, rádio přijímá nepřetržitě. Výchozí od v1.19.0.03. |
+| `set radio.rxps on` / `set radio.rxps conservative` | Opatrná úspora, úroveň 3 (výchozí uložená úroveň). |
 | `set radio.rxps balanced` | Vyvážená úspora, úroveň 6. Výchozí do v1.19.0.01. |
 | `set radio.rxps max` | Nejvyšší úroveň v mezích datasheetu, úroveň 8. |
 | `set radio.rxps level <1-10> [preamble <16\|32>]` | Konkrétní úroveň, volitelně s délkou preambule. |
@@ -377,15 +378,19 @@ Skrytí údajů hostům zachovává přístup správce a neukrývá samostatné 
   RXPS podporují rádia SX1262 a LR1110; LR1121, LR2021 a SX127x přijímají
   nepřetržitě (`supported=no`).
 - **Úrovně:** vyšší úroveň znamená delší spánek mezi příjmy a menší spotřebu,
-  ale menší rezervu na zachycení začátku paketu. Pro běžný repeater
-  doporučujeme výchozí `conservative`.
+  ale menší rezervu na zachycení začátku paketu. Pokud RXPS na běžném
+  repeateru zapínáte, doporučujeme `conservative`.
 - **Preambule:** `16` je bezpečná pro všechny odesílatele v síti; `32` dovolí
   delší spánek, ale počítá s odesílateli s delší preambulí. Bez zadání se volí
   podle SF.
-- **Výchozí stav:** nová instalace má `conservative` (úroveň 3, preambule 16).
-  Repeater se zapnutým RXPS se jednou, při prvním startu v1.19.0.02,
-  přepne na `conservative`, i když měl jinou úroveň; vypnuté RXPS zůstane
-  vypnuté. Pozdější volba, včetně `off`, se při aktualizaci zachová.
+- **Výchozí stav (od v1.19.0.03):** RXPS je u repeaterů vypnuté; uložená
+  úroveň je `conservative` (úroveň 3, preambule 16). Každý repeater RXPS
+  jednou, při prvním startu v1.19.0.03, vypne, ať bylo zapnuté, nebo ne;
+  uložená úroveň zůstane, takže `set radio.rxps on` vrátí předchozí úroveň.
+  Pozdější volba správce se při aktualizaci zachová. (Ve v1.19.0.02 se
+  zapnuté RXPS jednou přepnulo na `conservative`.)
+- `start ota` a `start ldfu ota` vypnou RXPS do konce běhu, aby rádio během
+  aktualizace normálně přijímalo; uložené nastavení se nemění.
 - **Oprava ve v1.19.0.02:** repeater se zapnutým RXPS mohl hodinu i déle
   nevysílat, protože se na dobu vysílání ptal spícího rádia. Doba vysílání
   se teď počítá z nastavení LoRa. [Podrobnosti opravy](fixes/RXPS-time-on-air.md).
@@ -440,8 +445,35 @@ se report opírá o čas příjmu a stáří vzorků; ruční limit používá u
 
 | Příkaz | Význam |
 |---|---|
-| `get bootloader.ver` | Verze bootloaderu (nRF52), např. `0.9.2-OTAFIX2.3-BP1.4`. |
+| `get bootloader.ver` | Verze bootloaderu (nRF52), např. `0.9.2-OTAFIX2.3-BP1.4` nebo `ldfu-1.0.1` (bootloader LDFU). |
 | `get bootloader.board` | Board-ID bootloaderu (nRF52), např. `nRF52840-SeeedXiaoSense-v1`; rozliší XIAO a XIAO Sense. Od v1.19.0.01. |
+
+### Aktualizace firmwaru: `start ota` a `start ldfu ota` (nRF52)
+
+| Příkaz | Význam |
+|---|---|
+| `start ota` | Bluetooth DFU s bootloaderem OTAFIX nebo Adafruit. nRF52840 ho nabízí s výkonem +8 dBm (od v1.19.0.03). S bootloaderem LDFU odpoví `ERR: LDFU bootloader, use: start ldfu ota`, s bootloaderem GDFU restartuje rovnou do bootloaderu (`OK: 0x<target id>`). |
+| `start ldfu ota [MHz]` | Restart do bootloaderu LDFU pro aktualizaci rádiem přes LDFU updater. Od v1.19.0.03. |
+
+- `start ldfu ota` funguje jen s bootloaderem LDFU (`get bootloader.ver`
+  začíná `ldfu-`), jinak odpoví `ERR: bootloader is not LDFU`; mimo nRF52
+  `ERR: LDFU is for nRF52 only`.
+- Frekvence 430–440, 863–870 nebo 902–928 MHz, nejvýš 3 desetinná místa;
+  výchozí 869,525 MHz (`start ldfu ota 869.525`).
+- Odpověď `OK: LDFU id <id> f 869.525 token <16 hex>`. Token zadáte do
+  updateru (stránka [LDFU](https://tools.meshcore.cz/ldfu)); bez něj
+  aktualizace nezačne. Repeater se restartuje po odeslání odpovědi, za 2–10 s.
+- Z konzole USB i vzdáleně přes admin CLI. Když do 10 minut žádná
+  aktualizace nepřijde, repeater se vrátí do firmwaru.
+- S bootloaderem LDFU 1.0.1 se požadavek zapíše i do flash, takže přežije
+  restart, který se změní v Cold Boot (nízké napětí, některé desky).
+- **YomaMesh:** restart se podle článku a verze desky nice!nano někdy změní
+  v Cold Boot a repeater se do bootloaderu nedostane. Před aktualizací
+  rádiem zadejte `reboot` a potom `powerlog`; pokračujte jen tehdy, když
+  `Last reset reason` ukazuje `Soft Reset`. **ProMicro (Faketec):**
+  aktualizace rádiem zatím nefunguje, použijte USB.
+- Přechod z OTAFIX na LDFU a celý postup: [LDFU](https://github.com/mesh-cz/LDFU)
+  a [nápověda k LDFU](https://tools.meshcore.cz/ldfu/napoveda).
 
 ### Ochrana proti přehrání příkazů
 
@@ -476,7 +508,7 @@ Hesla neposílejte. [Přehled změn](CHANGELOG.md).
 
 ## English
 
-CLI manual for the **`v1.19.0.02` repeater** release. Use an
+CLI manual for the **`v1.19.0.03` repeater** release. Use an
 administrator serial terminal or authenticated remote admin interface.
 `on` enables, `off` disables; `a|b` means choose one, `<value>` is a placeholder,
 and `[value]` is optional.
@@ -766,40 +798,42 @@ are gone; files from earlier versions are deleted at boot.
 The repeater sends a short report about its protection: the first one 5–30
 minutes after boot, then only when a ban starts or ends (at most every
 6 hours) and once a day. A limit, a test day or a higher ban stage does not
-trigger a report. A new login lock (see below) triggers a report within a few
-minutes, at most every 6 hours.
+trigger a report. A key newly marked by the login guard (see below) triggers a report within a
+few minutes, at most every 6 hours.
 
 #### Protection against password guessing
 
 | Command | Meaning |
 |---|---|
-| `cz.guard login` / `cz.guard login help` | Status (limits, locked keys, wrong passwords, refused attempts, locks) / help. |
-| `cz.guard login on` / `cz.guard login off` | Enable/disable login protection. Default: on. |
-| `cz.guard login list` | Locked keys: start of the key, time left, number of wrong passwords. |
-| `cz.guard login unlock` | Clear all login locks. |
-| `cz.guard login key <3-100>` | Wrong passwords from one key that lock it. Default 10. |
-| `cz.guard login all <5-250>` | Wrong passwords from all keys together that lock every unknown key. Default 30. |
+| `cz.guard login` / `cz.guard login help` | Status (`watch only`, limits, marked keys, wrong passwords, number of marks) / help. |
+| `cz.guard login on` / `cz.guard login off` | Enable/disable the login watch. Default: on. |
+| `cz.guard login list` | Marked keys: start of the key, time left, number of wrong passwords. |
+| `cz.guard login unlock` | Clear all marks. |
+| `cz.guard login key <3-100>` | Wrong passwords from one key that mark it. Default 10. |
+| `cz.guard login all <5-250>` | Wrong passwords from all keys together that mark every unknown key. Default 30. |
 | `cz.guard login window <5-120>` | Window in minutes in which wrong passwords are counted. Default 15. |
-| `cz.guard login lock <5-240>` | Length of the first lock in minutes. Default 15. |
-| `cz.guard login flood` | Show the forwarding limit for flood logins. |
-| `cz.guard login flood <count> <min> <ban min>` | Set it: count 5–250, window 5–240 min, ban 10–2880 min. Default 30 per 60 min, ban 720 min (12 h). |
+| `cz.guard login lock <5-240>` | Length of the first mark in minutes. Default 15. |
 
-- Applies to admin, guest and read-only (`ro.password`) logins. Keys already in the ACL as admin are
-  never locked; a new admin can always be added over the serial console.
-- During a lock the repeater does not check the password at all, refuses even
-  a correct one and does not reply, just as with a wrong password.
-- Another lock within 24 hours of the previous one lasts twice as long: at
+- **Since v1.19.0.03 the guard only watches:** the repeater never refuses a
+  login because of it, a correct password always logs in, also after many
+  wrong ones. A key that guessed too often is only marked; it shows in
+  `cz.guard login list` and in the CzGuard report. (Before, a lock refused
+  even the correct password and kept owners out of their own repeater.)
+- Applies to admin, guest and read-only (`ro.password`) logins. Wrong
+  passwords count only for keys that are not in the ACL; a blank password
+  (the ACL check) never counts.
+- Another mark within 24 hours of the previous one lasts twice as long: at
   most 12 hours for one key, at most 2 hours for all keys. A correct password
-  outside a lock resets that key's counter.
-- Locks and counters are kept in memory only and a reboot clears them; the
+  resets that key's counter.
+- Marks and counters are kept in memory only and a reboot clears them; the
   settings are saved.
 - If the repeater still has the default admin password, `cz.guard` and
   `cz.guard login` show `! default admin password - change it`. Change it with
   `password <new password>`.
-- **Flood logins:** the repeater forwards flood login requests to one target
-  repeater (from anyone) only up to the set limit; above it, it stops forwarding
-  them for the ban time. This limit belongs to `cz.guard on/off` and
-  `cz.guard dryrun`, not to `cz.guard login on/off`.
+- **Flood logins:** since v1.19.0.03 the repeater always forwards login
+  requests to other repeaters, flood and direct, with no limit. The former
+  limit (more than 30 an hour to one repeater → 12 h not forwarded) is gone;
+  `cz.guard login flood` only says that there is no limit.
 
 ### 7. Power saving, forwarding, watchdog and guests
 
@@ -830,8 +864,8 @@ preserves administrator access and does not conceal separate CzHealth reports.
 | `powersaving on` | Enable. nRF52 at once; ESP32 after 5 minutes and the serial console turns off; bridge boards not supported. |
 | `powersaving off` | Disable. |
 | `get radio.rxps` | RX power saving status (output explained below). |
-| `set radio.rxps off` | Disable RXPS; the radio receives continuously. |
-| `set radio.rxps on` / `set radio.rxps conservative` | Careful saving, level 3. Default since v1.19.0.02. |
+| `set radio.rxps off` | Disable RXPS; the radio receives continuously. Default since v1.19.0.03. |
+| `set radio.rxps on` / `set radio.rxps conservative` | Careful saving, level 3 (the default saved level). |
 | `set radio.rxps balanced` | Balanced saving, level 6. Default up to v1.19.0.01. |
 | `set radio.rxps max` | Highest level within the datasheet limits, level 8. |
 | `set radio.rxps level <1-10> [preamble <16\|32>]` | A specific level, optionally with the preamble length. |
@@ -843,15 +877,20 @@ preserves administrator access and does not conceal separate CzHealth reports.
   and radio. RXPS works on SX1262 and LR1110; LR1121, LR2021 and SX127x
   receive continuously (`supported=no`).
 - **Levels:** a higher level means longer sleep between receive windows and
-  lower consumption, but less margin to catch the start of a packet. For an
-  ordinary repeater we recommend the default `conservative`.
+  lower consumption, but less margin to catch the start of a packet. If you
+  switch RXPS on for an ordinary repeater, we recommend `conservative`.
 - **Preamble:** `16` is safe for all senders in the network; `32` allows longer
   sleep but assumes senders with a longer preamble. Without it the value
   follows the SF.
-- **Default:** a fresh install uses `conservative` (level 3, preamble 16).
-  A repeater with RXPS on switches to `conservative` once, at the first boot
-  of v1.19.0.02, even if it had another level; RXPS that is off stays off.
-  A later choice, including `off`, is kept across updates.
+- **Default (since v1.19.0.03):** RXPS is off on repeaters; the saved level
+  is `conservative` (level 3, preamble 16). Every repeater switches RXPS off
+  once, at the first boot of v1.19.0.03, whether it was on or not; the saved
+  level stays, so `set radio.rxps on` brings back the previous level. A later
+  administrator choice is kept across updates. (In v1.19.0.02, RXPS that was
+  on switched to `conservative` once.)
+- `start ota` and `start ldfu ota` switch RXPS off for the rest of the run, so
+  the radio receives normally during the update; the saved setting does not
+  change.
 - **Fixed in v1.19.0.02:** a repeater with RXPS on could stop transmitting
   for an hour or more, because it asked the sleeping radio for the time on
   air. The time on air is now calculated from the LoRa settings.
@@ -907,8 +946,36 @@ age; manual reservations always use uptime.
 
 | Command | Meaning |
 |---|---|
-| `get bootloader.ver` | Bootloader version (nRF52), e.g. `0.9.2-OTAFIX2.3-BP1.4`. |
+| `get bootloader.ver` | Bootloader version (nRF52), e.g. `0.9.2-OTAFIX2.3-BP1.4` or `ldfu-1.0.1` (LDFU bootloader). |
 | `get bootloader.board` | Bootloader Board-ID (nRF52), e.g. `nRF52840-SeeedXiaoSense-v1`; tells XIAO from XIAO Sense. From v1.19.0.01. |
+
+#### Firmware updates: `start ota` and `start ldfu ota` (nRF52)
+
+| Command | Meaning |
+|---|---|
+| `start ota` | Bluetooth DFU with the OTAFIX or Adafruit bootloader. The nRF52840 advertises it at +8 dBm (since v1.19.0.03). With the LDFU bootloader it answers `ERR: LDFU bootloader, use: start ldfu ota`; with the GDFU bootloader it restarts straight into the bootloader (`OK: 0x<target id>`). |
+| `start ldfu ota [MHz]` | Restart into the LDFU bootloader for an update over the radio through an LDFU updater. Since v1.19.0.03. |
+
+- `start ldfu ota` works only with the LDFU bootloader (`get bootloader.ver`
+  starts with `ldfu-`), otherwise it answers `ERR: bootloader is not LDFU`;
+  outside nRF52 `ERR: LDFU is for nRF52 only`.
+- Frequency 430–440, 863–870 or 902–928 MHz, at most 3 decimals; default
+  869.525 MHz (`start ldfu ota 869.525`).
+- The answer is `OK: LDFU id <id> f 869.525 token <16 hex>`. Enter the token
+  in the updater ([LDFU](https://tools.meshcore.cz/ldfu) page); without it
+  the update does not start. The repeater restarts once the answer is sent,
+  after 2–10 s.
+- From the USB console and remotely through the admin CLI. If no update
+  comes within 10 minutes, the repeater returns to its firmware.
+- With LDFU bootloader 1.0.1 the request is also written to flash, so it
+  survives a restart that turns into a Cold Boot (low voltage, some boards).
+- **YomaMesh:** depending on the cell and the nice!nano version, the restart
+  sometimes turns into a Cold Boot and the repeater does not get into the
+  bootloader. Before a radio update run `reboot`, then `powerlog`; go on only
+  if `Last reset reason` shows `Soft Reset`. **ProMicro (Faketec):** the
+  radio update does not work yet; use USB.
+- Moving from OTAFIX to LDFU and the whole procedure: [LDFU](https://github.com/mesh-cz/LDFU)
+  and the [LDFU help](https://tools.meshcore.cz/ldfu/napoveda).
 
 #### Replay protection of commands
 

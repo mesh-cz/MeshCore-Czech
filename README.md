@@ -1,5 +1,7 @@
 # MeshCore Czech
 
+[![Ko-fi: Podpořte vývoj · Support](https://img.shields.io/badge/Ko--fi-Podpo%C5%99te%20v%C3%BDvoj%20%C2%B7%20Support-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/wamidev)
+
 [EN — English version below](#english)
 
 **[📦 Stáhnout firmware](https://github.com/mesh-cz/MeshCore-Czech/releases)** ·
@@ -33,13 +35,13 @@ a dalších přispěvatelů.
 > - Před aktualizací si **exportujte a bezpečně uložte zálohu nastavení a identity repeateru**, pokud to používaná aplikace umožňuje. Stáhněte si také dosavadní funkční firmware pro svou desku pro případ obnovy.
 > - Pro minimalizaci problémů při Bluetooth OTA na nRF52 **použijte doporučené nastavení nRF Device Firmware Update uvedené níže**: [nastavení DFU](#bluetooth-dfu-na-androidu-nrf52). Samotné dokončení přenosu nenahrazuje kontrolu funkčnosti přes LoRa a příkazem `ver`.
 
-**Aktuální vydání:** [v1.19.0.02](https://github.com/mesh-cz/MeshCore-Czech/releases/tag/v1.19.0.02).
+**Aktuální vydání:** [v1.19.0.03](https://github.com/mesh-cz/MeshCore-Czech/releases/tag/v1.19.0.03).
 
 <a id="rychly-start"></a>
 
 ## 🚀 Rychle po nahrání firmwaru
 
-1. Z [vydání v1.19.0.02](https://github.com/mesh-cz/MeshCore-Czech/releases/tag/v1.19.0.02)
+1. Z [vydání v1.19.0.03](https://github.com/mesh-cz/MeshCore-Czech/releases/tag/v1.19.0.03)
    vyberte a nahrajte soubor pro svou desku, nebo firmware nahrajte přímo
    z prohlížeče komunitním [Flasherem](https://tools.meshcore.cz/flasher).
    Pro nRF52 si před OTA přečtěte
@@ -94,7 +96,8 @@ jsou v [CLI manuálu](CLI-manual.md) a v popisu
 
 ## ⚡ Co firmware nabízí
 
-- **PowerSaving a RX power saving:** úsporné režimy podle možností desky a rádia.
+- **PowerSaving a RX power saving:** úsporné režimy podle možností desky a rádia;
+  RXPS je u repeaterů od v1.19.0.03 ve výchozím stavu vypnutý.
 - **CzGuard:** místní automatická ochrana před nadměrným provozem; stav a činnost
   zjistíte přes `cz.guard`, `cz.guard stats` a `cz.guard list`.
 - **CzHealth:** historie napětí, teploty a dostupného proudu/vlhkosti, typ baterie,
@@ -103,6 +106,29 @@ jsou v [CLI manuálu](CLI-manual.md) a v popisu
   podle volného místa doplňuje také název desky.
 - **CzWatchdog:** hlídání rádiového ticha; u repeaterů je od v1.19.0.02
   zapnuté s limitem 30 minut.
+- **Aktualizace rádiem (LDFU, nRF52):** `start ldfu ota` pošle repeater
+  s bootloaderem LDFU do aktualizace a firmware mu pošle LDFU updater
+  z dosahu rádia. Viz [tools.meshcore.cz/ldfu](https://tools.meshcore.cz/ldfu)
+  a [LDFU](https://github.com/mesh-cz/LDFU).
+
+### Novinky v1.19.0.03
+
+- **Přihlášení na repeater projde vždy:** se zapnutým CzGuard se majitelé
+  nemohli přihlásit na vlastní repeater. Přihlašovací požadavky už CzGuard
+  nikdy neomezuje (příkaz `cz.guard login flood` je zrušený) a ochrana
+  přihlášení jen hlídá: správné heslo přihlásí vždy.
+- **RXPS vypnutý:** každý repeater úsporný příjem jednou, při prvním startu
+  této verze, vypne. Pokud ho chcete, zapněte ho znovu (`set radio.rxps on`).
+- **Aktualizace firmwaru rádiem – LDFU (nRF52):** `start ldfu ota [MHz]`
+  restartuje repeater do bootloaderu LDFU, firmware pošle LDFU updater.
+  Návod a soubory: [tools.meshcore.cz/ldfu](https://tools.meshcore.cz/ldfu).
+  **YomaMesh:** aktualizace rádiem jen na vlastní zvážení (restart se může
+  změnit v Cold Boot; před aktualizací `reboot` a `powerlog`, pokračovat jen
+  při **Soft Reset**). **ProMicro (Faketec):** rádiem zatím ne, použijte USB.
+- **Bluetooth DFU (`start ota`)** na nRF52840 s výkonem +8 dBm a s vypnutým
+  RXPS během aktualizace.
+- **Úplné reporty CzGuard** (až 72 omezených zdrojů) a **čidla** pro
+  Waveshare RP2040-LoRa; INA226 se pozná podle ID čipu.
 
 ### Novinky v1.19.0.02
 
@@ -211,8 +237,9 @@ všech nahraných zařízení.
 
 ## 🧪 Ověření a hlášení potíží
 
-Správce potvrdil funkční testy v1.19.0.02 na Heltec V4, XIAO nRF52,
-SenseCAP Solar P1 a AlbaMesh.
+Testeři ověřili v1.19.0.03 (stejný kód jako testovací sestavení před
+vydáním) včetně aktualizace rádiem LDFU. Výjimky jsou YomaMesh (aktualizace
+rádiem jen někdy) a ProMicro (rádiem zatím ne).
 Výsledek konkrétní desky nezaručuje všechny kombinace čidel a zapojení.
 
 Našli jste problém? Založte [Issue na GitHubu](https://github.com/mesh-cz/MeshCore-Czech/issues).
@@ -226,6 +253,11 @@ a `cz.health check time`. Hesla neposílejte.
 - **YomaMesh:** úpravy podpory desky od **RadekCX** ([cncnet-info](https://github.com/cncnet-info)), včetně kalibrace rádia a nastavení desky.
 
 Děkujeme autorům za jejich práci a přínos komunitě.
+
+## ☕ Podpořte vývoj
+
+Pokud vám MeshCore Czech pomáhá a chcete podpořit další vývoj, můžete přispět
+na [Ko-fi](https://ko-fi.com/wamidev). Děkujeme!
 
 ## 📜 Původ a licence
 
@@ -266,14 +298,14 @@ authors and other contributors.
 > - Before updating, **export and securely save a backup of the repeater configuration and identity**, if your application supports it. Also download the previously working firmware for your exact board for recovery.
 > - To minimize nRF52 Bluetooth OTA problems, **use the recommended nRF Device Firmware Update settings below**: [DFU settings](#android-bluetooth-dfu-nrf52). A completed transfer does not replace checking LoRa operation and `ver`.
 
-**Current release:** [v1.19.0.02](https://github.com/mesh-cz/MeshCore-Czech/releases/tag/v1.19.0.02).
+**Current release:** [v1.19.0.03](https://github.com/mesh-cz/MeshCore-Czech/releases/tag/v1.19.0.03).
 
 <a id="quick-start-en"></a>
 
 ### 🚀 Quick start after flashing
 
 1. Download and flash the file for your board from the
-   [v1.19.0.02 release](https://github.com/mesh-cz/MeshCore-Czech/releases/tag/v1.19.0.02),
+   [v1.19.0.03 release](https://github.com/mesh-cz/MeshCore-Czech/releases/tag/v1.19.0.03),
    or flash the firmware right from your browser with the community
    [Flasher](https://tools.meshcore.cz/flasher).
    Before nRF52 OTA, read the [Bluetooth DFU settings](#android-bluetooth-dfu-nrf52).
@@ -327,7 +359,8 @@ who is limited right now, why, and how to fix it. See the
 
 ### ⚡ Features
 
-- **PowerSaving and RX power saving:** energy-saving modes depend on the board/radio.
+- **PowerSaving and RX power saving:** energy-saving modes depend on the board/radio;
+  since v1.19.0.03 RXPS is off by default on repeaters.
 - **CzGuard:** local automatic protection against excessive traffic. Inspect
   `cz.guard`, `cz.guard stats` and `cz.guard list`.
 - **CzHealth:** voltage, temperature and available current/humidity history,
@@ -336,6 +369,31 @@ who is limited right now, why, and how to fix it. See the
   the board name is added when space permits.
 - **CzWatchdog:** radio silence monitoring; on repeaters it is on with a
   30-minute limit since v1.19.0.02.
+- **Radio updates (LDFU, nRF52):** `start ldfu ota` sends a repeater with the
+  LDFU bootloader into an update, and an LDFU updater sends the firmware from
+  within radio range. See [tools.meshcore.cz/ldfu](https://tools.meshcore.cz/ldfu)
+  and [LDFU](https://github.com/mesh-cz/LDFU).
+
+### New in v1.19.0.03
+
+- **Repeater login always gets through:** with CzGuard on, owners could not
+  log in to their own repeater. CzGuard never limits login requests any more
+  (`cz.guard login flood` is gone) and the login guard only watches: a
+  correct password always logs in.
+- **RXPS off:** every repeater switches RX power saving off once, at the
+  first boot of this version. If you want it, switch it on again
+  (`set radio.rxps on`).
+- **Firmware updates over the radio – LDFU (nRF52):** `start ldfu ota [MHz]`
+  restarts the repeater into the LDFU bootloader and an LDFU updater sends
+  the firmware. Guide and files: [tools.meshcore.cz/ldfu](https://tools.meshcore.cz/ldfu).
+  **YomaMesh:** the radio update is at your own discretion (the restart can
+  turn into a Cold Boot; before the update run `reboot` and `powerlog`, go on
+  only with **Soft Reset**). **ProMicro (Faketec):** not over the radio yet,
+  use USB.
+- **Bluetooth DFU (`start ota`)** on the nRF52840 at +8 dBm, with RXPS off
+  during the update.
+- **Complete CzGuard reports** (up to 72 limited sources) and **sensors** for
+  the Waveshare RP2040-LoRa; the INA226 is recognised by its chip ID.
 
 ### New in v1.19.0.02
 
@@ -445,8 +503,9 @@ devices.
 
 ### 🧪 Testing and reporting issues
 
-The maintainer reported successful v1.19.0.02 checks on Heltec V4, XIAO nRF52,
-SenseCAP Solar P1 and AlbaMesh. This does not establish every board/sensor/wiring combination.
+Testers checked v1.19.0.03 (the same code as the test build before the
+release), including radio updates with LDFU. Exceptions are YomaMesh (radio
+update only sometimes) and ProMicro (not over the radio yet). This does not establish every board/sensor/wiring combination.
 
 Found a problem? Open an [issue on GitHub](https://github.com/mesh-cz/MeshCore-Czech/issues).
 Include board name, `ver`, update method, exact command and response in the
@@ -459,6 +518,11 @@ and `cz.health check time`. Do not share passwords.
 - **YomaMesh:** board support improvements by **RadekCX** ([cncnet-info](https://github.com/cncnet-info)), including radio calibration and board settings.
 
 Thank you to the authors for their work and contributions to the community.
+
+### ☕ Support the development
+
+If MeshCore Czech helps you and you want to support further development, you can
+chip in on [Ko-fi](https://ko-fi.com/wamidev). Thank you!
 
 ### 📜 Origin and license
 
