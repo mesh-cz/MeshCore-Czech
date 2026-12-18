@@ -124,7 +124,7 @@ jsou v [CLI manuálu](CLI-manual.md) a v popisu
   Návod a soubory: [tools.meshcore.cz/ldfu](https://tools.meshcore.cz/ldfu).
   **YomaMesh:** aktualizace rádiem jen na vlastní zvážení (restart se může
   změnit v Cold Boot; před aktualizací `reboot` a `powerlog`, pokračovat jen
-  při **Soft Reset**). **ProMicro (Faketec):** rádiem zatím ne, použijte USB.
+  při **Soft Reset**).
 - **Bluetooth DFU (`start ota`)** na nRF52840 s výkonem +8 dBm a s vypnutým
   RXPS během aktualizace.
 - **Úplné reporty CzGuard** (až 72 omezených zdrojů) a **čidla** pro
@@ -388,8 +388,7 @@ who is limited right now, why, and how to fix it. See the
   the firmware. Guide and files: [tools.meshcore.cz/ldfu](https://tools.meshcore.cz/ldfu).
   **YomaMesh:** the radio update is at your own discretion (the restart can
   turn into a Cold Boot; before the update run `reboot` and `powerlog`, go on
-  only with **Soft Reset**). **ProMicro (Faketec):** not over the radio yet,
-  use USB.
+  only with **Soft Reset**).
 - **Bluetooth DFU (`start ota`)** on the nRF52840 at +8 dBm, with RXPS off
   during the update.
 - **Complete CzGuard reports** (up to 72 limited sources) and **sensors** for
