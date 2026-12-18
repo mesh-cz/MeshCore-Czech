@@ -78,7 +78,6 @@ Vydání pro repeatery, navazuje na v1.19.0.02.
   v Cold Boot a repeater se do bootloaderu LDFU nedostane. Aktualizace
   rádiem je na vlastní zvážení; před ní `reboot` a `powerlog`, pokračovat
   jen při **Soft Reset**.
-- **ProMicro (Faketec):** aktualizace rádiem zatím nefunguje, použijte USB.
 
 ### Stav ověření
 
@@ -406,7 +405,6 @@ Repeater release that follows v1.19.0.02.
   sometimes turns into a Cold Boot and the repeater does not get into the
   LDFU bootloader. The radio update is at your own discretion; run `reboot`
   and `powerlog` first and go on only with **Soft Reset**.
-- **ProMicro (Faketec):** the radio update does not work yet; use USB.
 
 #### Verification
 
