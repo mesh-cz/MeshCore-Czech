@@ -1,8 +1,8 @@
-# CLI manuál — MeshCore Czech v1.19.0.03
+# CLI manuál — MeshCore Czech v1.19.0.04
 
 [EN — English version below](#english)
 
-Manuál vydání `v1.19.0.03` pro **repeatery**. Příkazy zadávejte
+Manuál vydání `v1.19.0.04` pro **repeatery**. Příkazy zadávejte
 jako správce přes sériový terminál nebo vzdálené administrátorské rozhraní.
 `on` zapíná, `off` vypíná. Zápis `a|b` znamená vybrat jednu možnost;
 `<hodnota>` se nahrazuje konkrétním údajem a `[údaj]` je volitelný.
@@ -130,6 +130,7 @@ Diagnostika sama neodesílá nový CzHealth report a nepřidává nový vzorek.
 | `cz.health battery auto\|liion\|lifepo4\|lto\|naion\|lead\|other\|lto-vlastik\|naion-vlastik` | Nastavit typ baterie, výchozí `auto`. |
 | `cz.health battery.cells [1-16]` | Počet článků v sérii, výchozí 1; paralelní články se nepočítají. |
 | `cz.health ina.channel [1-3]` | Fyzický kanál INA3221 pro napětí, výchozí 1. |
+| `cz.health voltage [auto\|adc\|ina]` | Pokročilé: odkud se bere napětí baterie, výchozí `auto` (od v1.19.0.04). |
 | `get adc.multiplier` | Násobič ADC baterie, který deska právě používá. |
 | `set adc.multiplier <hodnota>` | Kalibrace měření baterie desky: 0,5–10 (i s desetinnou čárkou), `0` = výchozí hodnota desky. Jen desky, které to podporují. |
 
@@ -204,6 +205,20 @@ nevybírá zdroj proudu. Je-li BMS dostupná a zvolená jako `lto-vlastik` nebo
 `naion-vlastik`, její napětí má přednost; kanál INA3221 se může uplatnit pro
 záložní měření napětí. Tento příkaz nevybírá konkrétní I2C zařízení; při
 více INA čidlech záleží na jejich detekci a pořadí ve firmwaru.
+
+**Pokročilé: volba zdroje napětí** (od v1.19.0.04, jen pro zvláštní zapojení).
+`cz.health voltage auto|adc|ina` určuje, odkud CzHealth bere napětí baterie:
+
+- `auto` (výchozí) – pořadí jako výše: BMS, INA, ADC desky.
+- `adc` – vždy ADC desky, INA se pro napětí nepoužije. Například INA měří
+  solární panel a baterie je na ADC. **Proud z INA se posílá dál**; nechcete-li
+  ho, vypněte ho `cz.health current off`.
+- `ina` – jen INA; když INA nic nedá, použije se jako dosud ADC desky.
+
+`adc` a `ina` mají přednost i před BMS (`lto-vlastik`, `naion-vlastik`). Změna
+vymaže dosavadní vzorky (byly z jiného zdroje). `cz.health voltage` ukáže
+nastavení a zdroj posledního vzorku, `cz.health check sensors` u `adc` ukáže
+INA jako `not used`. Formát zpráv se nemění, každý vzorek nese svůj zdroj.
 
 ## 4. Teplota, proud a kontrola čidel
 
@@ -445,7 +460,7 @@ se report opírá o čas příjmu a stáří vzorků; ruční limit používá u
 
 | Příkaz | Význam |
 |---|---|
-| `get bootloader.ver` | Verze bootloaderu (nRF52), např. `0.9.2-OTAFIX2.3-BP1.4` nebo `ldfu-1.0.1` (bootloader LDFU). |
+| `get bootloader.ver` | Verze bootloaderu (nRF52), např. `0.9.2-OTAFIX2.3-BP1.4` nebo `ldfu-1.1.0` (bootloader LDFU). |
 | `get bootloader.board` | Board-ID bootloaderu (nRF52), např. `nRF52840-SeeedXiaoSense-v1`; rozliší XIAO a XIAO Sense. Od v1.19.0.01. |
 
 ### Aktualizace firmwaru: `start ota` a `start ldfu ota` (nRF52)
@@ -453,7 +468,7 @@ se report opírá o čas příjmu a stáří vzorků; ruční limit používá u
 | Příkaz | Význam |
 |---|---|
 | `start ota` | Bluetooth DFU s bootloaderem OTAFIX nebo Adafruit. nRF52840 ho nabízí s výkonem +8 dBm (od v1.19.0.03). S bootloaderem LDFU odpoví `ERR: LDFU bootloader, use: start ldfu ota`, s bootloaderem GDFU restartuje rovnou do bootloaderu (`OK: 0x<target id>`). |
-| `start ldfu ota [MHz]` | Restart do bootloaderu LDFU pro aktualizaci rádiem přes LDFU updater. Od v1.19.0.03. |
+| `start ldfu ota [MHz] [token]` | Restart do bootloaderu LDFU pro aktualizaci rádiem přes LDFU updater. Od v1.19.0.03, vlastní token od v1.19.0.04. |
 
 - `start ldfu ota` funguje jen s bootloaderem LDFU (`get bootloader.ver`
   začíná `ldfu-`), jinak odpoví `ERR: bootloader is not LDFU`; mimo nRF52
@@ -463,15 +478,24 @@ se report opírá o čas příjmu a stáří vzorků; ruční limit používá u
 - Odpověď `OK: LDFU id <id> f 869.525 token <16 hex>`. Token zadáte do
   updateru (stránka [LDFU](https://tools.meshcore.cz/ldfu)); bez něj
   aktualizace nezačne. Repeater se restartuje po odeslání odpovědi, za 2–10 s.
+- **Vlastní token** (16 hex znaků, ne samé nuly; frekvence a token v libovolném
+  pořadí), např. `start ldfu ota 869.525 1A2B3C4D5E6F7788`: token znáte
+  předem, takže nevadí, když se odpověď po cestě ztratí. Stránka LDFU ho umí
+  vygenerovat i s celým příkazem (*Připravit příkaz*). Pro každou aktualizaci
+  použijte nový token: s bootloaderem LDFU 1.0.x letí token v éteru čitelně.
+  Chybný token: `ERR: bad token (16 hex digits, not all zero)`, repeater se
+  nerestartuje. Starší firmware (v1.19.0.03) vlastní token nezná a odpoví
+  `ERR: bad frequency`.
 - Z konzole USB i vzdáleně přes admin CLI. Když do 10 minut žádná
   aktualizace nepřijde, repeater se vrátí do firmwaru.
-- S bootloaderem LDFU 1.0.1 se požadavek zapíše i do flash, takže přežije
-  restart, který se změní v Cold Boot (nízké napětí, některé desky).
+- S bootloaderem LDFU 1.0.1 a novějším se požadavek zapíše i do flash, takže
+  přežije restart, který se změní v Cold Boot (nízké napětí, některé desky).
+- Bootloader LDFU 1.1.0 vyžaduje LDFU updater 1.1.0: nejdřív aktualizujte
+  updater, potom bootloader (starší updater repeater s 1.1.0 nevidí).
 - **YomaMesh:** restart se podle článku a verze desky nice!nano někdy změní
   v Cold Boot a repeater se do bootloaderu nedostane. Před aktualizací
   rádiem zadejte `reboot` a potom `powerlog`; pokračujte jen tehdy, když
-  `Last reset reason` ukazuje `Soft Reset`. **ProMicro (Faketec):**
-  aktualizace rádiem zatím nefunguje, použijte USB.
+  `Last reset reason` ukazuje `Soft Reset`.
 - Přechod z OTAFIX na LDFU a celý postup: [LDFU](https://github.com/mesh-cz/LDFU)
   a [nápověda k LDFU](https://tools.meshcore.cz/ldfu/napoveda).
 
@@ -508,7 +532,7 @@ Hesla neposílejte. [Přehled změn](CHANGELOG.md).
 
 ## English
 
-CLI manual for the **`v1.19.0.03` repeater** release. Use an
+CLI manual for the **`v1.19.0.04` repeater** release. Use an
 administrator serial terminal or authenticated remote admin interface.
 `on` enables, `off` disables; `a|b` means choose one, `<value>` is a placeholder,
 and `[value]` is optional.
@@ -632,6 +656,7 @@ the repeater sent the report into the mesh, not that the server received it.
 | `cz.health battery auto\|liion\|lifepo4\|lto\|naion\|lead\|other\|lto-vlastik\|naion-vlastik` | Set chemistry; default `auto`. |
 | `cz.health battery.cells [1-16]` | Series cells, default 1; parallel cells do not count. |
 | `cz.health ina.channel [1-3]` | INA3221 physical voltage channel, default 1. |
+| `cz.health voltage [auto\|adc\|ina]` | Advanced: where the battery voltage comes from, default `auto` (since v1.19.0.04). |
 | `get adc.multiplier` | Battery ADC multiplier the board uses now. |
 | `set adc.multiplier <value>` | Calibrate the board battery measurement: 0.5–10 (a decimal comma is accepted), `0` = the board default. Only boards that support it. |
 
@@ -703,6 +728,21 @@ the current source. When BMS is available and `lto-vlastik` or `naion-vlastik`
 is selected, its voltage takes priority; the INA3221 channel can be used for
 fallback voltage. This command does not select a particular I2C device; with
 multiple INA sensors, detection and firmware ordering affect selection.
+
+**Advanced: choosing the voltage source** (since v1.19.0.04, for special wiring only).
+`cz.health voltage auto|adc|ina` sets where CzHealth takes the battery voltage from:
+
+- `auto` (default) – the order above: BMS, INA, board ADC.
+- `adc` – always the board ADC, the INA is not used for the voltage. For example
+  the INA measures the solar panel and the battery is on the ADC. **The INA
+  current is still sent**; to stop it use `cz.health current off`.
+- `ina` – the INA only; when the INA gives nothing, the board ADC is used as before.
+
+`adc` and `ina` also win over a BMS (`lto-vlastik`, `naion-vlastik`). Changing
+it clears the collected samples (they came from the other source).
+`cz.health voltage` shows the setting and the source of the latest sample;
+with `adc`, `cz.health check sensors` shows the INA as `not used`. The message
+format does not change, every sample carries its source.
 
 ### 4. Temperature, current and sensor validation
 
@@ -946,7 +986,7 @@ age; manual reservations always use uptime.
 
 | Command | Meaning |
 |---|---|
-| `get bootloader.ver` | Bootloader version (nRF52), e.g. `0.9.2-OTAFIX2.3-BP1.4` or `ldfu-1.0.1` (LDFU bootloader). |
+| `get bootloader.ver` | Bootloader version (nRF52), e.g. `0.9.2-OTAFIX2.3-BP1.4` or `ldfu-1.1.0` (LDFU bootloader). |
 | `get bootloader.board` | Bootloader Board-ID (nRF52), e.g. `nRF52840-SeeedXiaoSense-v1`; tells XIAO from XIAO Sense. From v1.19.0.01. |
 
 #### Firmware updates: `start ota` and `start ldfu ota` (nRF52)
@@ -954,7 +994,7 @@ age; manual reservations always use uptime.
 | Command | Meaning |
 |---|---|
 | `start ota` | Bluetooth DFU with the OTAFIX or Adafruit bootloader. The nRF52840 advertises it at +8 dBm (since v1.19.0.03). With the LDFU bootloader it answers `ERR: LDFU bootloader, use: start ldfu ota`; with the GDFU bootloader it restarts straight into the bootloader (`OK: 0x<target id>`). |
-| `start ldfu ota [MHz]` | Restart into the LDFU bootloader for an update over the radio through an LDFU updater. Since v1.19.0.03. |
+| `start ldfu ota [MHz] [token]` | Restart into the LDFU bootloader for an update over the radio through an LDFU updater. Since v1.19.0.03, own token since v1.19.0.04. |
 
 - `start ldfu ota` works only with the LDFU bootloader (`get bootloader.ver`
   starts with `ldfu-`), otherwise it answers `ERR: bootloader is not LDFU`;
@@ -965,15 +1005,24 @@ age; manual reservations always use uptime.
   in the updater ([LDFU](https://tools.meshcore.cz/ldfu) page); without it
   the update does not start. The repeater restarts once the answer is sent,
   after 2–10 s.
+- **Own token** (16 hex digits, not all zero; frequency and token in any
+  order), e.g. `start ldfu ota 869.525 1A2B3C4D5E6F7788`: you know the token
+  beforehand, so a reply lost on the way does not matter. The LDFU page can
+  make one together with the whole command (*Prepare command*). Use a new
+  token for every update: with LDFU bootloader 1.0.x the token goes over the
+  air in clear. A bad token: `ERR: bad token (16 hex digits, not all zero)`,
+  the repeater does not restart. Older firmware (v1.19.0.03) does not know an
+  own token and answers `ERR: bad frequency`.
 - From the USB console and remotely through the admin CLI. If no update
   comes within 10 minutes, the repeater returns to its firmware.
-- With LDFU bootloader 1.0.1 the request is also written to flash, so it
-  survives a restart that turns into a Cold Boot (low voltage, some boards).
+- With LDFU bootloader 1.0.1 and newer the request is also written to flash,
+  so it survives a restart that turns into a Cold Boot (low voltage, some boards).
+- LDFU bootloader 1.1.0 needs LDFU updater 1.1.0: update the updater first,
+  then the bootloader (an older updater does not see a repeater with 1.1.0).
 - **YomaMesh:** depending on the cell and the nice!nano version, the restart
   sometimes turns into a Cold Boot and the repeater does not get into the
   bootloader. Before a radio update run `reboot`, then `powerlog`; go on only
-  if `Last reset reason` shows `Soft Reset`. **ProMicro (Faketec):** the
-  radio update does not work yet; use USB.
+  if `Last reset reason` shows `Soft Reset`.
 - Moving from OTAFIX to LDFU and the whole procedure: [LDFU](https://github.com/mesh-cz/LDFU)
   and the [LDFU help](https://tools.meshcore.cz/ldfu/napoveda).
 

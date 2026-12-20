@@ -35,13 +35,13 @@ a dalších přispěvatelů.
 > - Před aktualizací si **exportujte a bezpečně uložte zálohu nastavení a identity repeateru**, pokud to používaná aplikace umožňuje. Stáhněte si také dosavadní funkční firmware pro svou desku pro případ obnovy.
 > - Pro minimalizaci problémů při Bluetooth OTA na nRF52 **použijte doporučené nastavení nRF Device Firmware Update uvedené níže**: [nastavení DFU](#bluetooth-dfu-na-androidu-nrf52). Samotné dokončení přenosu nenahrazuje kontrolu funkčnosti přes LoRa a příkazem `ver`.
 
-**Aktuální vydání:** [v1.19.0.03](https://github.com/mesh-cz/MeshCore-Czech/releases/tag/v1.19.0.03).
+**Aktuální vydání:** [v1.19.0.04](https://github.com/mesh-cz/MeshCore-Czech/releases/tag/v1.19.0.04).
 
 <a id="rychly-start"></a>
 
 ## 🚀 Rychle po nahrání firmwaru
 
-1. Z [vydání v1.19.0.03](https://github.com/mesh-cz/MeshCore-Czech/releases/tag/v1.19.0.03)
+1. Z [vydání v1.19.0.04](https://github.com/mesh-cz/MeshCore-Czech/releases/tag/v1.19.0.04)
    vyberte a nahrajte soubor pro svou desku, nebo firmware nahrajte přímo
    z prohlížeče komunitním [Flasherem](https://tools.meshcore.cz/flasher).
    Pro nRF52 si před OTA přečtěte
@@ -110,6 +110,20 @@ jsou v [CLI manuálu](CLI-manual.md) a v popisu
   s bootloaderem LDFU do aktualizace a firmware mu pošle LDFU updater
   z dosahu rádia. Viz [tools.meshcore.cz/ldfu](https://tools.meshcore.cz/ldfu)
   a [LDFU](https://github.com/mesh-cz/LDFU).
+
+### Novinky v1.19.0.04
+
+- **LDFU – vlastní token:** `start ldfu ota [MHz] [token]` přijme token, který
+  si správce zvolí předem (16 hex znaků). Když se odpověď repeateru cestou
+  ztratí, token už máte. Celý příkaz s náhodným tokenem připraví stránka
+  [tools.meshcore.cz/ldfu](https://tools.meshcore.cz/ldfu) i stránka updateru.
+- **LDFU 1.1.0:** bootloader a updater s bezpečnějším protokolem (token se
+  nevysílá, obraz se kontroluje SHA-256). **Nejdřív aktualizujte updater na
+  1.1.0, potom bootloadery** – starší updater repeatery s bootloaderem 1.1.0
+  nevidí. Updater 1.1.0 má i vlastní stránku přes Wi-Fi.
+- **CzHealth – zdroj napětí (pokročilé):** `cz.health voltage auto|adc|ina`
+  pro zvláštní zapojení, např. INA na solárním panelu a baterie na ADC desky.
+  Výchozí `auto` se chová jako dosud.
 
 ### Novinky v1.19.0.03
 
@@ -237,9 +251,9 @@ všech nahraných zařízení.
 
 ## 🧪 Ověření a hlášení potíží
 
-Testeři ověřili v1.19.0.03 (stejný kód jako testovací sestavení před
-vydáním) včetně aktualizace rádiem LDFU. Výjimky jsou YomaMesh (aktualizace
-rádiem jen někdy) a ProMicro (rádiem zatím ne).
+Testeři ověřili v1.19.0.04 (stejný kód jako testovací sestavení
+v1.19.0.04rc.1) včetně aktualizace rádiem LDFU s vlastním tokenem.
+Výjimkou je YomaMesh (aktualizace rádiem jen někdy).
 Výsledek konkrétní desky nezaručuje všechny kombinace čidel a zapojení.
 
 Našli jste problém? Založte [Issue na GitHubu](https://github.com/mesh-cz/MeshCore-Czech/issues).
@@ -298,14 +312,14 @@ authors and other contributors.
 > - Before updating, **export and securely save a backup of the repeater configuration and identity**, if your application supports it. Also download the previously working firmware for your exact board for recovery.
 > - To minimize nRF52 Bluetooth OTA problems, **use the recommended nRF Device Firmware Update settings below**: [DFU settings](#android-bluetooth-dfu-nrf52). A completed transfer does not replace checking LoRa operation and `ver`.
 
-**Current release:** [v1.19.0.03](https://github.com/mesh-cz/MeshCore-Czech/releases/tag/v1.19.0.03).
+**Current release:** [v1.19.0.04](https://github.com/mesh-cz/MeshCore-Czech/releases/tag/v1.19.0.04).
 
 <a id="quick-start-en"></a>
 
 ### 🚀 Quick start after flashing
 
 1. Download and flash the file for your board from the
-   [v1.19.0.03 release](https://github.com/mesh-cz/MeshCore-Czech/releases/tag/v1.19.0.03),
+   [v1.19.0.04 release](https://github.com/mesh-cz/MeshCore-Czech/releases/tag/v1.19.0.04),
    or flash the firmware right from your browser with the community
    [Flasher](https://tools.meshcore.cz/flasher).
    Before nRF52 OTA, read the [Bluetooth DFU settings](#android-bluetooth-dfu-nrf52).
@@ -373,6 +387,22 @@ who is limited right now, why, and how to fix it. See the
   LDFU bootloader into an update, and an LDFU updater sends the firmware from
   within radio range. See [tools.meshcore.cz/ldfu](https://tools.meshcore.cz/ldfu)
   and [LDFU](https://github.com/mesh-cz/LDFU).
+
+### New in v1.19.0.04
+
+- **LDFU – own token:** `start ldfu ota [MHz] [token]` takes a token the admin
+  picks beforehand (16 hex digits). When the repeater's reply gets lost on the
+  way, you already have the token. The LDFU page
+  [tools.meshcore.cz/ldfu](https://tools.meshcore.cz/ldfu) and the updater's
+  page prepare the whole command with a random token.
+- **LDFU 1.1.0:** bootloader and updater with a safer protocol (the token never
+  goes on the air, the image is checked with SHA-256). **Update the updater to
+  1.1.0 first, then the bootloaders** – an older updater does not see
+  repeaters with bootloader 1.1.0. Updater 1.1.0 also has its own page over
+  Wi-Fi.
+- **CzHealth – voltage source (advanced):** `cz.health voltage auto|adc|ina`
+  for special wiring, e.g. an INA on the solar panel and the battery on the
+  board ADC. The default `auto` works as before.
 
 ### New in v1.19.0.03
 
@@ -502,9 +532,9 @@ devices.
 
 ### 🧪 Testing and reporting issues
 
-Testers checked v1.19.0.03 (the same code as the test build before the
-release), including radio updates with LDFU. Exceptions are YomaMesh (radio
-update only sometimes) and ProMicro (not over the radio yet). This does not establish every board/sensor/wiring combination.
+Testers checked v1.19.0.04 (the same code as the test build
+v1.19.0.04rc.1), including radio updates with LDFU and an own token. The
+exception is YomaMesh (radio update only sometimes). This does not establish every board/sensor/wiring combination.
 
 Found a problem? Open an [issue on GitHub](https://github.com/mesh-cz/MeshCore-Czech/issues).
 Include board name, `ver`, update method, exact command and response in the

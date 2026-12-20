@@ -7,6 +7,36 @@ Přehled komunitních úprav vůči původnímu
 Soubory vydání: [Releases](https://github.com/mesh-cz/MeshCore-Czech/releases).
 Použití: [README](README.md) a [CLI manuál](CLI-manual.md).
 
+## `v1.19.0.04` — stabilní vydání
+
+Vydání pro repeatery, navazuje na v1.19.0.03.
+
+### Aktualizace firmwaru rádiem (LDFU, jen nRF52)
+
+- **Vlastní token:** `start ldfu ota [MHz] [token]` přijme token, který si
+  správce zvolí předem: 16 hex znaků, ne samé nuly; frekvence i token jsou
+  nepovinné a v libovolném pořadí. Když se odpověď repeateru cestou ztratí,
+  token už správce má. Bez tokenu repeater vytvoří vlastní jako dosud.
+  - Chybný token: `ERR: bad token (16 hex digits, not all zero)`, repeater
+    se nerestartuje.
+  - Celý příkaz s náhodným tokenem připraví stránka
+    [tools.meshcore.cz/ldfu](https://tools.meshcore.cz/ldfu) i stránka LDFU
+    updateru 1.1.0; token pak samy vyplní u repeateru.
+  - Pro každou aktualizaci použijte nový token.
+- **LDFU 1.1.0** (bootloader a updater, vydané zvlášť): token se nevysílá,
+  obraz se kontroluje SHA-256. **Nejdřív aktualizujte updater na 1.1.0, potom
+  bootloadery** – starší updater repeatery s bootloaderem 1.1.0 nevidí.
+  Viz [LDFU](https://github.com/mesh-cz/LDFU).
+
+### CzHealth
+
+- **Zdroj napětí (pokročilé):** `cz.health voltage auto|adc|ina` pro zvláštní
+  zapojení. `auto` (výchozí) jako dosud: BMS, INA, ADC desky. `adc`: vždy ADC
+  desky, i s připojenou INA (např. INA na solárním panelu); proud z INA se
+  posílá dál. `ina`: napětí z INA, ADC desky jen jako záloha. `adc` a `ina`
+  platí i při typu baterie s BMS. Změna vymaže nasbírané vzorky, ostatní
+  nastavení CzHealth zůstanou.
+
 ## `v1.19.0.03` — stabilní vydání
 
 Vydání pro repeatery, navazuje na v1.19.0.02.
@@ -329,6 +359,36 @@ Community changes relative to upstream
 [MeshCore](https://github.com/meshcore-dev/MeshCore).
 Downloads: [Releases](https://github.com/mesh-cz/MeshCore-Czech/releases).
 Usage: [README](README.md#english), [CLI manual](CLI-manual.md#english).
+
+### `v1.19.0.04` — stable release
+
+Repeater release that follows v1.19.0.03.
+
+#### Firmware updates over the radio (LDFU, nRF52 only)
+
+- **Own token:** `start ldfu ota [MHz] [token]` takes a token the admin picks
+  beforehand: 16 hex digits, not all zero; frequency and token are optional
+  and in any order. When the repeater's reply gets lost on the way, the admin
+  already has the token. Without a token the repeater makes one as before.
+  - A bad token: `ERR: bad token (16 hex digits, not all zero)`, the repeater
+    does not restart.
+  - The page [tools.meshcore.cz/ldfu](https://tools.meshcore.cz/ldfu) and the
+    page of LDFU updater 1.1.0 prepare the whole command with a random token
+    and then fill it in at the repeater.
+  - Use a new token for every update.
+- **LDFU 1.1.0** (bootloader and updater, released separately): the token
+  never goes on the air, the image is checked with SHA-256. **Update the
+  updater to 1.1.0 first, then the bootloaders** – an older updater does not
+  see repeaters with bootloader 1.1.0. See [LDFU](https://github.com/mesh-cz/LDFU).
+
+#### CzHealth
+
+- **Voltage source (advanced):** `cz.health voltage auto|adc|ina` for special
+  wiring. `auto` (default) as before: BMS, INA, board ADC. `adc`: always the
+  board ADC, even with an INA connected (e.g. an INA on the solar panel); the
+  INA current is still sent. `ina`: the voltage from the INA, the board ADC
+  only as a fallback. `adc` and `ina` also apply with a BMS battery type.
+  Changing it clears the collected samples; other CzHealth settings stay.
 
 ### `v1.19.0.03` — stable release
 
